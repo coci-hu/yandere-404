@@ -249,7 +249,7 @@ body.horror{--rose:#c2455e}
   <div id="modal">
     <button class="close" id="galClose">×</button>
     <h2>C G 图 鉴</h2>
-    <div class="sub">3 4 张 · 已收录全部影像</div>
+    <div class="sub">4 6 张 · 已收录全部影像</div>
     <div id="galGrid"></div>
   </div>
 
@@ -315,7 +315,19 @@ const IMG = {
   b_blanket:'assets/b_blanket.png',
   b_crouch:'assets/b_crouch.png',
   b_tongue:'assets/b_tongue.webp',
-  p_bento:'assets/p_bento.jpg'
+  p_bento:'assets/p_bento.jpg',
+  sc_404:'assets/sc_404.jpg',
+  sc_dinner:'assets/sc_dinner.jpg',
+  sc_mirror:'assets/sc_mirror.jpg',
+  sc_mic:'assets/sc_mic.jpg',
+  sc_genkan:'assets/sc_genkan.jpg',
+  sc_tower:'assets/sc_tower.jpg',
+  sc_hide:'assets/sc_hide.jpg',
+  sc_plush:'assets/sc_plush.jpg',
+  sc_shiba:'assets/sc_shiba.jpg',
+  sc_sushi:'assets/sc_sushi.jpg',
+  sc_onsen:'assets/sc_onsen.jpg',
+  sc_festival:'assets/sc_festival.jpg'
 };
 const BG = {
   bg_corridor:'assets/bg_corridor.jpg',
@@ -344,7 +356,13 @@ const CAP = {
   b_door:'郭德肛 · 门缝', b_under:'郭德肛 · 床底', b_milk:'郭德肛 · 牛奶',
   b_sausage:'郭德肛 · 烤肠', b_cat:'郭德肛 · 猫咪', b_blanket:'郭德肛 · 盖被子',
   b_crouch:'郭德肛 · 蹲下抬头', b_tongue:'郭德肛 · 伸手',
-  p_bento:'门缝下的饭盒与樱花'
+  p_bento:'门缝下的饭盒与樱花',
+  sc_404:'樱坂公寓 · 404 门口', sc_dinner:'郭德肛 · 一桌热饭',
+  sc_mirror:'镜台 · 化妆', sc_mic:'客厅 · 小小舞台',
+  sc_genkan:'玄关 · 坏掉的灯', sc_tower:'东京塔下 · 夜',
+  sc_hide:'小巷 · 门后', sc_plush:'樱花玩偶 · 榻榻米',
+  sc_shiba:'纸门外的柴犬', sc_sushi:'寿司 · 祭典前夜',
+  sc_onsen:'足汤 · 水汽', sc_festival:'祭典 · 停电'
 };
 
 /* ══════════════════ 音频 ══════════════════ */
@@ -425,7 +443,8 @@ const AX = {
 const state = {
   affA:12, affB:12, yanA:6, yanB:6, fear:0,
   night:0, tie:0, day:0, seen:new Set(), busy:false,
-  curId:'', doubleNight:false, hateDay:0, hateA:false, hateB:false
+  curId:'', doubleNight:false, hateDay:0, hateA:false, hateB:false,
+  loveA:false, loveB:false
 };
 
 const sev = { a:0, b:0 };   // 已播放的恐怖层级
@@ -629,10 +648,14 @@ function pick(c){
   AX.click();
   // 记录当日是否同时冷落了两人：两人都记仇，则当晚触发双重报复
   const m = /^d(\d)([ab])$/.exec(state.curId || '');
-  if(m && c.tag==='hate'){
+  if(m){
     const d = +m[1];
-    if(state.hateDay!==d){ state.hateDay=d; state.hateA=false; state.hateB=false; }
-    if(m[2]==='a') state.hateA=true; else state.hateB=true;
+    if(state.hateDay!==d){
+      state.hateDay=d; state.hateA=false; state.hateB=false;
+      state.loveA=false; state.loveB=false;
+    }
+    if(c.tag==='hate'){ if(m[2]==='a') state.hateA=true; else state.hateB=true; }
+    else { if(m[2]==='a') state.loveA=true; else state.loveB=true; }
     state.doubleNight = state.hateA && state.hateB;
   }
   awaitingChoice=false;
@@ -834,7 +857,22 @@ function nightNode(){
   const both = state.doubleNight;
   state.doubleNight = false;
   const who = both ? 'a' : pickHorrorChar();
-  const lines = both ? DOUBLE[t]() : TIER[who][t]();
+  let lines = both ? DOUBLE[t]() : TIER[who][t]();
+  if(!both){
+    let pre = '';
+    if(who==='a'){
+      if(state.hateDay===state.day && state.hateA)
+        pre = '白天你把他的好意挡了回去。夜里，他带着那点被拒绝的东西，下来找你。';
+      else if(state.loveA)
+        pre = '白天那句答应，他在楼上记了一整晚。夜里，他还是想再看你一眼。';
+    } else {
+      if(state.hateDay===state.day && state.hateB)
+        pre = '白天你把他推开了。夜里，他就守在门口，等你改变主意。';
+      else if(state.loveB)
+        pre = '白天你接住了他递来的那点好。夜里，他又想再确认一遍。';
+    }
+    if(pre) lines = [{n:'旁白', t:pre}].concat(lines);
+  }
   return {
     day: `第${['零','一','二','三','四','五','六'][t]||t}夜`, phase: both ? '双 重 报 复' : '深 夜',
     bg:'bg_room', horror:true,
@@ -851,9 +889,11 @@ SC.prologue = {
   day:'序章', phase:'樱坂公寓 · 404', bg:'bg_corridor',
   lines:[
     {n:'旁白', t:'樱坂公寓，404。租金便宜得不像话。中介只提醒了一句：晚上十点以后，不管谁敲门，都别说「进来」。'},
-    {n:'旁白', t:'搬进来的第一夜，门缝下塞进来两样东西。一份还烫手的饭盒，和一支沾着露水的樱花。', img:'p_bento', pos:'center 50%'},
+    {n:'旁白', t:'搬进来的第一夜，走廊的灯坏了一半。你站在自己门口，钥匙插了三次才对准锁孔。', img:'sc_404', pos:'center 46%'},
+    {n:'旁白', t:'门缝下塞进来两样东西。一份还烫手的饭盒，和一支沾着露水的樱花。', img:'p_bento', pos:'center 50%'},
     {n:'手机', t:'「新邻居？我住你对门。饭要趁热吃。——郭」'},
     {n:'手机', t:'「樱花开得正好。改天带你去看看。——孙」'},
+    {n:'旁白', t:'一封署「郭」，住在对门；一封署「孙」，住在楼上。你搬来之前，中介提过这两个名字。'},
     {n:'旁白', t:'你没有回。可门外的脚步声，一直没有走。'}
   ],
   choices:[
@@ -880,9 +920,10 @@ SC.prologue = {
 SC.d1b = {
   day:'第一日', phase:'黄 昏', dayN:1, bg:'bg_kitchen',
   lines:[
-    {n:'旁白', t:'第二天傍晚，门铃响了三声。猫眼里是一张圆脸，光头，米色立领，笑得眼睛都陷进肉里。', img:'b_cook', pos:'center 30%'},
+    {n:'旁白', t:'第一日傍晚，门铃响了三声。猫眼里是一张圆脸，光头，米色立领，笑得眼睛都陷进肉里。', img:'b_cook', pos:'center 30%'},
     {n:'郭德肛', t:'「昨天那盒饭，你吃完了吗？」'},
     {n:'旁白', t:'他拎着两袋菜，像回自己家一样进了厨房。'},
+    {n:'旁白', t:'灶上很快热起来。汤、饭、一小碟腌菜，摆成两人份。', img:'sc_dinner', pos:'center 52%'},
     {n:'郭德肛', t:'「一个人住，别总吃外卖。我给你做。」'},
     {n:'旁白', t:'油烟机响起来。他系围裙的姿势太熟练了，熟练得像已经在这里做过一千次饭。'}
   ],
@@ -908,7 +949,9 @@ SC.d1b = {
 SC.d1a = {
   day:'第一日', phase:'夜 樱', dayN:1, bg:'bg_sakura',
   lines:[
-    {n:'旁白', t:'楼下樱花道，孙笑川穿着和服，撑着一把红伞等你。和服、白粉、黑发，眼镜后一双细长的眼。', img:'a_kimono', pos:'center 26%'},
+    {n:'旁白', t:'饭吃到一半，手机亮了一下。是楼上那位「孙」。'},
+    {n:'手机', t:'「樱花开到最好了。下楼，我在路口等你。」'},
+    {n:'旁白', t:'你下了楼。樱花道尽头，孙笑川穿着和服，撑着一把红伞。和服、白粉、黑发，眼镜后一双细长的眼。', img:'a_kimono', pos:'center 26%'},
     {n:'孙笑川', t:'「先陪我走一段吧。」'},
     {n:'旁白', t:'河边的樱花开到极盛，花瓣落在水面上，像浮着一层不会化的雪。', img:'a_stroll', pos:'center 28%'},
     {n:'孙笑川', t:'「这条路人少。我挑过的。」'},
@@ -938,7 +981,9 @@ SC.d1a = {
 SC.d2b = {
   day:'第二日', phase:'午 后', dayN:2, bg:'bg_room',
   lines:[
-    {n:'旁白', t:'镜子前，郭德肛执起化妆刷。他让你闭眼，刷毛扫过眼皮，像有人在你脸上落雪。', img:'b_makeup', pos:'center 30%'},
+    {n:'旁白', t:'第二日午后。昨夜门外的呼吸声，你到现在还记得。门铃响时，你犹豫了很久。', hide:true},
+    {n:'旁白', t:'门外是郭德肛，提着一只化妆箱。他说要给你拍一张证件照，「这么好看的脸，别浪费」。', img:'sc_mirror', pos:'center 52%'},
+    {n:'旁白', t:'镜子前，他执起化妆刷。他让你闭眼，刷毛扫过眼皮，像有人在你脸上落雪。', img:'b_makeup', pos:'center 30%'},
     {n:'郭德肛', t:'「你上镜。可惜没人好好给你化过。」'},
     {n:'旁白', t:'他描眉、点唇，动作温柔得过分，像在给一件收藏品抛光。'},
     {n:'郭德肛', t:'「化好了。今天这张脸，只给我看，好不好？」'}
@@ -965,13 +1010,14 @@ SC.d2b = {
 SC.d2a = {
   day:'第二日', phase:'傍 晚', dayN:2, bg:'bg_tatami',
   lines:[
-    {n:'旁白', t:'他跪坐在榻榻米上，手里握着一把折扇。屋里的灯笼把纸门照成暖橙色。', img:'a_song', pos:'center 28%'},
+    {n:'旁白', t:'傍晚，楼上传来三味线一样的声音。他发来一条消息：「上来。我练了一首歌。」'},
+    {n:'旁白', t:'孙笑川跪坐在榻榻米上，手里握着一把折扇。屋里的灯笼把纸门照成暖橙色。', img:'a_song', pos:'center 28%'},
     {n:'孙笑川', t:'「我给你唱一首。日语的老歌，我练了很久。」'},
     {n:'旁白', t:'他的声音很轻，尾音有一点抖。唱到一半，他停下来看你。'},
     {n:'孙笑川', t:'「……好听吗？」'},
-    {n:'旁白', t:'第二天，他抱来一只柴犬，说是朋友寄养的。', img:'a_shiba', pos:'center 30%', bg:'bg_sakura'},
-    {n:'孙笑川', t:'「它叫小樱。你摸摸它。」'},
-    {n:'旁白', t:'柴犬把爪子搭在你膝上。他蹲在旁边看你笑，比狗还开心。'}
+    {n:'旁白', t:'他没有等你回答，先拉开身后的纸门。门外蹲着一只柴犬，脖子上系着樱色的绳。', img:'sc_shiba', pos:'center 50%'},
+    {n:'孙笑川', t:'「它叫小樱。以后我不在的时候，让它替我陪你。」'},
+    {n:'旁白', t:'柴犬把爪子搭在你膝上。他蹲在旁边看你笑，比狗还开心。', img:'a_shiba', pos:'center 30%'}
   ],
   choices:[
     {t:'「好听。再唱一遍给我听。」', tag:'love', tagName:'疼爱',
@@ -996,7 +1042,9 @@ SC.d2a = {
 SC.d3b = {
   day:'第三日', phase:'客 厅', dayN:3, bg:'bg_living',
   lines:[
-    {n:'旁白', t:'客厅被布置成了小型舞台。郭德肛握着话筒，清了清嗓子。', img:'b_mic', pos:'center 30%'},
+    {n:'旁白', t:'第三日下午。你已经习惯了夜里的声音，甚至分不清哪一次是梦。', hide:true},
+    {n:'旁白', t:'郭德肛把客厅布置成了小型舞台，话筒立在唯一的一束光里。', img:'sc_mic', pos:'center 52%'},
+    {n:'旁白', t:'他握着话筒，清了清嗓子。', img:'b_mic', pos:'center 30%'},
     {n:'郭德肛', t:'「今天也要加油！你是最棒的！……来，跟我一起说一遍。」'},
     {n:'旁白', t:'他认真地把话筒递到你嘴边，眼里全是你。'},
     {n:'郭德肛', t:'「说啊。说给我听。」'}
@@ -1023,9 +1071,10 @@ SC.d3b = {
 SC.d3a = {
   day:'第三日', phase:'夜 樱', dayN:3, bg:'bg_tokyo',
   lines:[
-    {n:'旁白', t:'东京塔下，人潮把你们挤在一起。他穿着和服走在街上，所有人都在看。', img:'a_tower', pos:'center 26%'},
-    {n:'孙笑川', t:'「他们在看我，还是在看你？」'},
-    {n:'旁白', t:'他忽然拉住你的手腕，拐进一条僻静的小巷。'},
+    {n:'旁白', t:'晚上，孙笑川发来一张东京塔的照片：「灯亮了。来看。」', hide:true},
+    {n:'旁白', t:'东京塔的灯在头顶亮着，人潮把你们挤在一起。他穿着和服走在街上，所有人都在看。', img:'sc_tower', pos:'center 50%'},
+    {n:'孙笑川', t:'「他们在看我，还是在看你？」', img:'a_tower', pos:'center 26%'},
+    {n:'旁白', t:'他忽然拉住你的手腕，拐进一条僻静的小巷。', img:'sc_hide', pos:'center 46%'},
     {n:'孙笑川', t:'「我们来玩捉迷藏。你数到十。」'},
     {n:'旁白', t:'你数完回头。他就躲在门后，只露出一双眼睛和半张脸。', img:'a_hide', pos:'center 30%'},
     {n:'孙笑川', t:'「……你找到我了。」'},
@@ -1054,7 +1103,9 @@ SC.d3a = {
 SC.d4b = {
   day:'第四日', phase:'玄 关', dayN:4, bg:'bg_corridor',
   lines:[
-    {n:'旁白', t:'你在玄关换鞋，郭德肛忽然从背后抱住你。米色布料上有淡淡的葱姜味。', img:'b_hug', pos:'center 32%'},
+    {n:'旁白', t:'第四日，你加班到很晚。楼道坏了一盏灯，你摸着墙上楼。', hide:true},
+    {n:'旁白', t:'推开自家玄关的门，灯是亮的。你换鞋时，身后有人先一步把门带上。', img:'sc_genkan', pos:'center 50%'},
+    {n:'旁白', t:'郭德肛从背后抱住你。米色布料上有淡淡的葱姜味。', img:'b_hug', pos:'center 32%'},
     {n:'郭德肛', t:'「今天辛苦了。」'},
     {n:'旁白', t:'他抱得很紧，紧到你能听见他胸腔里的心跳，一下，一下，慢得不正常。'},
     {n:'郭德肛', t:'「别动。让我抱满三分钟。我数着呢。」'}
@@ -1081,9 +1132,12 @@ SC.d4b = {
 SC.d4a = {
   day:'第四日', phase:'雨', dayN:4, bg:'bg_tatami',
   lines:[
-    {n:'旁白', t:'他递来一只粉色的樱花玩偶，绒毛上还带着店里的香气。', img:'a_plush', pos:'center 30%'},
+    {n:'旁白', t:'下雨。孙笑川在楼下等你，撑一把红伞，怀里抱着一个纸袋。', hide:true},
+    {n:'旁白', t:'纸袋里是一只粉色的樱花玩偶，绒毛上还带着店里的香气。', img:'sc_plush', pos:'center 50%'},
+    {n:'旁白', t:'他把玩偶塞进你怀里，手指在你手背上停了一下。', img:'a_plush', pos:'center 30%'},
     {n:'孙笑川', t:'「和它一样。软软的，不会跑。」'},
-    {n:'旁白', t:'回到住处，他让你坐在镜前，替你梳头、簪花、系腰带。', img:'a_dress', pos:'center 30%'},
+    {n:'旁白', t:'他把伞往你那边倾，带你回了他的住处。雨落在他的肩上。'},
+    {n:'旁白', t:'镜台前，他让你坐下，替你梳头、簪花、系腰带。', img:'a_dress', pos:'center 30%'},
     {n:'孙笑川', t:'「抬头。让我看看。」'},
     {n:'旁白', t:'镜子里，他站在你身后，手停在你肩上，很久没有拿开。'},
     {n:'孙笑川', t:'「这样，就像我们真的要成亲了。」'}
@@ -1112,7 +1166,8 @@ SC.d4a = {
 SC.d5b = {
   day:'第五日', phase:'傍 晚', dayN:5, bg:'bg_living',
   lines:[
-    {n:'旁白', t:'傍晚，郭德肛坐在你对面，伸出一根手指点了点你。', img:'b_normal', pos:'center 30%'},
+    {n:'旁白', t:'第五日傍晚。祭典的灯笼已经挂上了街。郭德肛做了一桌菜，说祭典前要吃饱。', hide:true},
+    {n:'旁白', t:'他坐在你对面，伸出一根手指点了点你。', img:'b_normal', pos:'center 30%'},
     {n:'郭德肛', t:'「你今天心情不好，对不对？我看得出来。」'},
     {n:'旁白', t:'他什么都没问，只是把切好的水果推到你面前。'},
     {n:'郭德肛', t:'「吃。吃完就没事了。有我呢。」'}
@@ -1139,9 +1194,11 @@ SC.d5b = {
 SC.d5a = {
   day:'第五日', phase:'祭典前夜', dayN:5, bg:'bg_sushi',
   lines:[
-    {n:'旁白', t:'他带你去吃寿司。生鱼片在灯下泛着光，他把最好的一块夹到你碟子里。', img:'a_sushi', pos:'center 30%'},
-    {n:'孙笑川', t:'「多吃点。你最近瘦了。」'},
-    {n:'旁白', t:'饭后，你们坐在温泉旅馆的木廊上，把脚泡进冒着热气的足汤。', img:'a_foot', pos:'center 30%', bg:'bg_onsen'},
+    {n:'旁白', t:'祭典前夜，孙笑川订了寿司店的位子。他说：「明天人多，今天先单独吃一顿。」', hide:true},
+    {n:'旁白', t:'生鱼片在灯下泛着光，他把最好的一块夹到你碟子里。', img:'sc_sushi', pos:'center 50%'},
+    {n:'孙笑川', t:'「多吃点。你最近瘦了。」', img:'a_sushi', pos:'center 30%'},
+    {n:'旁白', t:'饭后，他没有直接回去，带你绕到旅馆后面的木廊。木廊尽头是一池足汤，热气把灯笼熏得发白。', img:'sc_onsen', pos:'center 50%', bg:'bg_onsen'},
+    {n:'旁白', t:'你们把脚泡进去。', img:'a_foot', pos:'center 30%'},
     {n:'孙笑川', t:'「水温刚好。」'},
     {n:'旁白', t:'他忽然俯下身。水汽里，他的脸贴近你的脚踝。', img:'a_foot', pos:'center 78%', cls:'closeup'},
     {n:'孙笑川', t:'「别动。让我看看，你今天走了多少路。」'},
@@ -1178,12 +1235,14 @@ SC.n5 = { build:()=> nightNode() };
 SC.finale = {
   day:'终章', phase:'祭 典 · 停 电', bg:'bg_corridor',
   lines:[
-    {n:'旁白', t:'祭典的夜里，整条街忽然停了电。灯笼一盏盏灭下去，人群散了。'},
-    {n:'旁白', t:'你站在公寓楼下。台阶上，两个人一左一右，都在等你。'},
-    {n:'旁白', t:'孙笑川穿着和服，郭德肛穿着米色立领。他们隔着几步远，对彼此微笑。', img:'a_kimono', pos:'center 26%'},
-    {n:'孙笑川', t:'「今天，你选谁？」'},
-    {n:'旁白', t:'黑暗里，传出很轻的一声笑。你分不清是谁的。', fx:'sting'},
-    {n:'郭德肛', t:'「别急着回答。我们有的是时间。」', img:'b_normal', pos:'center 30%'}
+    {n:'旁白', t:'祭典当夜。五天里你做过很多选择，今晚是最后一次。', hide:true},
+    {n:'旁白', t:'街上的灯笼一盏盏亮着，人声鼎沸。你站在公寓楼下，等你的却有两个人。'},
+    {n:'旁白', t:'孙笑川穿着和服站在台阶左边，郭德肛穿着米色立领站在右边。他们隔着几步远，对彼此微笑。', img:'sc_festival', pos:'center 50%'},
+    {n:'旁白', t:'就在你要开口的时候，整条街忽然停了电。'},
+    {n:'旁白', t:'灯笼一盏盏灭下去，人群散了。黑暗里，只剩两双眼睛。', fx:'sting'},
+    {n:'孙笑川', t:'「今天，你选谁？」', img:'a_kimono', pos:'center 26%'},
+    {n:'郭德肛', t:'「别急着回答。我们有的是时间。」', img:'b_normal', pos:'center 30%'},
+    {n:'旁白', t:'你听见很轻的一声笑。分不清是谁的。'}
   ],
   choices:[
     {t:'「我选孙笑川。」', tag:'love', tagName:'选 择', next:'endA'},
@@ -1292,6 +1351,8 @@ function closeGallery(){ el.modal.classList.remove('on'); el.lightbox.classList.
 function resetState(){
   state.affA=12; state.affB=12; state.yanA=6; state.yanB=6; state.fear=0;
   state.night=0; state.tie=0; state.day=0; state.seen.clear(); state.busy=false;
+  state.doubleNight=false; state.hateDay=0; state.hateA=false; state.hateB=false;
+  state.loveA=false; state.loveB=false;
   sev.a=0; sev.b=0;
   document.body.classList.remove('horror');
   fxBlood(false); fxScan(false);
