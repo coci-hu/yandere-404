@@ -424,7 +424,8 @@ const AX = {
 /* ══════════════════ 状态 ══════════════════ */
 const state = {
   affA:12, affB:12, yanA:6, yanB:6, fear:0,
-  night:0, tie:0, day:0, seen:new Set(), busy:false
+  night:0, tie:0, day:0, seen:new Set(), busy:false,
+  curId:'', doubleNight:false, hateDay:0, hateA:false, hateB:false
 };
 
 const sev = { a:0, b:0 };   // 已播放的恐怖层级
@@ -552,6 +553,7 @@ const SC = {};
 
 function goto(id){
   if(!id) return;
+  state.curId = typeof id === 'string' ? id : '';
   let node = typeof id === 'function' ? id() : SC[id];
   if(!node) { console.warn('missing node', id); return; }
   if(node.build) node = node.build();
@@ -625,6 +627,14 @@ function showChoices(list){
 
 function pick(c){
   AX.click();
+  // 记录当日是否同时冷落了两人：两人都记仇，则当晚触发双重报复
+  const m = /^d(\d)([ab])$/.exec(state.curId || '');
+  if(m && c.tag==='hate'){
+    const d = +m[1];
+    if(state.hateDay!==d){ state.hateDay=d; state.hateA=false; state.hateB=false; }
+    if(m[2]==='a') state.hateA=true; else state.hateB=true;
+    state.doubleNight = state.hateA && state.hateB;
+  }
   awaitingChoice=false;
   el.choices.classList.remove('on');
   // 数值
@@ -752,13 +762,81 @@ const TIER = {
   ]
 };
 
+/* 同一日同时冷落两人：双重报复 */
+const DOUBLE = [null,
+  ()=>[
+    {n:'旁白', t:'凌晨三点。门内门外，同时传来呼吸声。'},
+    {n:'旁白', t:'孙笑川站在门内，黑西装、白衬衫；郭德肛站在门外，白脸、黑唇。两个人隔着你，谁也没有先动。', img:'a_normal', pos:'center 30%'},
+    {n:'孙笑川', t:'「你今天，和他说了三十七句话。」'},
+    {n:'郭德肛', t:'「和我说了四句。」', img:'b_smile', pos:'center 30%'},
+    {n:'旁白', t:'两个人同时笑了一下。一个笑得温柔，一个笑得裂开。'},
+    {n:'孙笑川', t:'「那今晚，就一起吧。」'},
+    {n:'旁白', t:'他从袖口抽出那把水果刀，刀锋贴在了自己的手腕上。', fx:'sting'},
+    {n:'郭德肛', t:'「别弄脏地板。我这儿有热的。」'},
+    {n:'旁白', t:'郭德肛从保温袋里拿出那杯牛奶，杯壁还冒着一层白气。'},
+    {n:'旁白', t:'你后退一步。他们一前一后，同时向前一步。', fx:'shake'},
+    {n:'孙笑川', t:'「别怕。我们只是想让你，记住今晚。」'},
+    {n:'郭德肛', t:'「记住我们两个。」'}
+  ],
+  ()=>[
+    {n:'旁白', t:'你醒来时，两只手都被人握着。'},
+    {n:'旁白', t:'孙笑川蹲在床的左边，牙齿轻轻咬着你的指节；郭德肛趴在右边，把脸贴在你的手背上。', img:'a_bite', pos:'center 30%'},
+    {n:'孙笑川', t:'「别动。我在记住你的味道。」'},
+    {n:'郭德肛', t:'「我也在记。你手心的温度，今晚是三十七度二。」', img:'b_crouch', pos:'center 35%'},
+    {n:'旁白', t:'他们同时收紧手指，又同时松开，像在比谁更轻。'},
+    {n:'孙笑川', t:'「这样，就算你走到他那里，身上也有我的记号。」'},
+    {n:'郭德肛', t:'「我数过了。今晚你翻身四十七次，他咬了三次。」', fx:'sting'},
+    {n:'旁白', t:'两张脸在黑暗里慢慢靠近，像照镜子。'},
+    {n:'孙笑川', t:'「那明天，我们一起等你。」'},
+    {n:'郭德肛', t:'「一起。」'}
+  ],
+  ()=>[
+    {n:'旁白', t:'门口摆着两个盒子。一个系着红丝带，一个用胶带缠得严严实实。', bg:'bg_corridor'},
+    {n:'旁白', t:'红丝带里是照片——你睡着的样子，角度来自床尾；胶带里是一张纸条：「床底凉，记得垫毯子。」'},
+    {n:'孙笑川', t:'「你看，我一直在。」', img:'a_gift', pos:'center 30%'},
+    {n:'郭德肛', t:'「我也在。只是我在下面。」', img:'b_under', pos:'center 40%'},
+    {n:'旁白', t:'你回头。孙笑川站在门口，郭德肛从床底慢慢坐起来。'},
+    {n:'孙笑川', t:'「下一个盒子会更大。」'},
+    {n:'郭德肛', t:'「我也准备了。就放在他那个后面。」', fx:'sting'},
+    {n:'旁白', t:'两个人第一次意见一致。这比他们说的任何一句话都可怕。'},
+    {n:'郭德肛', t:'「你猜，里面会是什么？」'}
+  ],
+  ()=>[
+    {n:'旁白', t:'客厅地毯上，一只金发娃娃和一只小猫并排坐着。', bg:'bg_living'},
+    {n:'旁白', t:'孙笑川把娃娃塞进你的左手；郭德肛把烤肠递到你右手。'},
+    {n:'孙笑川', t:'「这个是新娘。这个是我。」', img:'a_doll', pos:'center 35%'},
+    {n:'郭德肛', t:'「先吃。吃完再玩。」', img:'b_sausage', pos:'center 30%'},
+    {n:'旁白', t:'他们一左一右，同时往你身边挪了半寸。'},
+    {n:'孙笑川', t:'「你看，它们多听话。它们不会说，要去找别人。」'},
+    {n:'郭德肛', t:'「你也不会。对吧？」', fx:'sting'},
+    {n:'旁白', t:'小猫跳下地毯。娃娃被摆成面对面。两只手，同时搭在你的肩上。'},
+    {n:'郭德肛', t:'「猫咪会一直待在家里。」'},
+    {n:'孙笑川', t:'「我也是。」'}
+  ],
+  ()=>[
+    {n:'旁白', t:'你翻身时，看见床的两头各坐着一个人。'},
+    {n:'旁白', t:'孙笑川在床头，郭德肛在床尾。一个笑得温柔，一个笑得裂开。', img:'a_bedhead', pos:'center 40%'},
+    {n:'孙笑川', t:'「别怕。我只是想看你睡着的样子。」'},
+    {n:'郭德肛', t:'「我替你盖被子。他替我看着你。」', img:'b_blanket', pos:'center 35%'},
+    {n:'旁白', t:'窗帘后多了一道细长的影子。你还没动，被角已经被掖好。', img:'a_curtain', pos:'center 35%'},
+    {n:'孙笑川', t:'「别跑。」'},
+    {n:'郭德肛', t:'「跑起来，我们两个都会想追。」', fx:'sting'},
+    {n:'旁白', t:'你冲向门口。走廊尽头，两个身影一左一右，慢慢抬起膝盖。', img:'a_walk', pos:'center 30%', bg:'bg_corridor'},
+    {n:'孙笑川', t:'「一步，一顿。」'},
+    {n:'郭德肛', t:'「我们数着同一步。」'},
+    {n:'旁白', t:'灯灭了。黑暗里，两只手同时落到你的肩上。', fx:'shake'}
+  ]
+];
+
 function nightNode(){
   const t = state.night + 1;
   state.night = t;
-  const who = pickHorrorChar();
-  const lines = TIER[who][t]();
+  const both = state.doubleNight;
+  state.doubleNight = false;
+  const who = both ? 'a' : pickHorrorChar();
+  const lines = both ? DOUBLE[t]() : TIER[who][t]();
   return {
-    day: `第${['零','一','二','三','四','五','六'][t]||t}夜`, phase:'深 夜',
+    day: `第${['零','一','二','三','四','五','六'][t]||t}夜`, phase: both ? '双 重 报 复' : '深 夜',
     bg:'bg_room', horror:true,
     lines: lines,
     next: t<5 ? ('d'+(t+1)+'b') : 'finale'
