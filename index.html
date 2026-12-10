@@ -76,7 +76,7 @@ body.horror{--rose:#c2455e}
   border:1px solid rgba(224,138,163,.22);
   box-shadow:0 0 0 1px rgba(0,0,0,.7),0 26px 70px rgba(0,0,0,.85);
   backdrop-filter:blur(9px);z-index:9;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
-#dialog.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#dialog.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;cursor:pointer}
 #nameplate{position:absolute;top:-16px;left:30px;padding:5px 22px;background:#0c0810;
   border:1px solid rgba(224,138,163,.4);font-size:13px;letter-spacing:.42em;color:var(--rose);
   box-shadow:0 0 24px rgba(224,138,163,.12)}
@@ -1210,7 +1210,7 @@ document.addEventListener('click', e=>{
   if(el.modal.classList.contains('on')) return;
   if(el.lightbox.classList.contains('on')) return;
   if(el.ending.classList.contains('on')) return;
-  if(el.title.classList.contains('out')) return;
+  if(!el.title.classList.contains('out')) return;
   if(e.target.closest('button')) return;
   if(!el.dialog.classList.contains('on')) return;
   if(awaitingChoice) return;
