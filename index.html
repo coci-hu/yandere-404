@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>双生 · 404</title>
+<style>
+:root{
+  --ink:#efe6dc; --dim:#9d9188; --rose:#e08aa3; --rose-d:#a8455f;
+  --ice:#8fc9d6; --gold:#c9b98a; --blood:#8c1420;
+  --panel:rgba(9,7,10,.86);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}
+#app{position:fixed;inset:0;overflow:hidden;background:#000}
+
+/* ---------- background / cg ---------- */
+#bgBack{position:absolute;inset:-6%;background-size:cover;background-position:center;
+  filter:blur(34px) brightness(.32) saturate(.7);opacity:0;transition:opacity 1.1s ease;transform:scale(1.1)}
+#bgBack.on{opacity:1}
+#cgWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#cg{max-width:86vw;max-height:76vh;opacity:0;transform:scale(.985);
+  transition:opacity .8s ease,transform 6s cubic-bezier(.2,.7,.3,1);
+  box-shadow:0 30px 90px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);
+  filter:saturate(.92) contrast(1.03)}
+#cg.on{opacity:1;transform:scale(1.035)}
+#cg.hide{opacity:0}
+#cg.closeup{transform-origin:50% 76%}
+#cg.closeup.on{transform:scale(2.15)}
+#tint{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 65% at 50% 42%,transparent 30%,rgba(0,0,0,.72) 100%),
+    linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 62%,rgba(0,0,0,.92) 100%)}
+#grain{position:absolute;inset:-50%;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainMove .55s steps(2) infinite}
+@keyframes grainMove{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-2%)}}
+#bloodVig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
+  box-shadow:inset 0 0 220px 70px rgba(120,10,22,.62),inset 0 0 60px 10px rgba(60,0,8,.6)}
+#bloodVig.on{opacity:1}
+#flash{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:40}
+#flash.go{animation:flashA .55s ease-out}
+@keyframes flashA{0%{opacity:.92}100%{opacity:0}}
+#scan{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .5s;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px)}
+#scan.on{opacity:.5}
+.shake{animation:shakeA .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shakeA{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
+body.horror #cg{filter:saturate(.6) contrast(1.14) brightness(.92)}
+body.horror{--rose:#c2455e}
+
+/* ---------- hud ---------- */
+#hud{position:absolute;top:0;left:0;right:0;padding:18px 24px;display:flex;justify-content:space-between;
+  align-items:flex-start;z-index:7;pointer-events:none;opacity:0;transition:opacity .7s}
+#hud.on{opacity:1}
+#dayLabel{font-size:12px;letter-spacing:.42em;color:var(--gold);opacity:.86;padding-top:4px}
+#dayLabel small{display:block;letter-spacing:.28em;color:var(--dim);font-size:10px;margin-top:5px}
+#stats{display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.stat{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.stat .nm{width:3em;text-align:right;color:#cbbfb4}
+.stat .nm.a{color:var(--rose)}
+.stat .nm.b{color:var(--ice)}
+.meter{width:96px;height:4px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.meter.aff i{background:linear-gradient(90deg,#8a6a76,#e08aa3)}
+.meter.yan i{background:linear-gradient(90deg,#4a2c34,#a3212f)}
+.meter.aff{width:74px}
+.stat .v{width:2.2em;font-family:ui-monospace,monospace;font-size:10px;opacity:.7;text-align:right}
+
+/* ---------- dialog ---------- */
+#dialog{position:absolute;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);
+  width:min(1040px,92vw);min-height:172px;padding:34px 40px 28px;
+  background:linear-gradient(180deg,rgba(11,9,13,.74),rgba(7,5,9,.95));
+  border:1px solid rgba(224,138,163,.22);
+  box-shadow:0 0 0 1px rgba(0,0,0,.7),0 26px 70px rgba(0,0,0,.85);
+  backdrop-filter:blur(9px);z-index:9;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#dialog.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#nameplate{position:absolute;top:-16px;left:30px;padding:5px 22px;background:#0c0810;
+  border:1px solid rgba(224,138,163,.4);font-size:13px;letter-spacing:.42em;color:var(--rose);
+  box-shadow:0 0 24px rgba(224,138,163,.12)}
+#nameplate.b{border-color:rgba(143,201,214,.42);color:var(--ice);box-shadow:0 0 24px rgba(143,201,214,.12)}
+#nameplate.sys{border-color:rgba(201,185,138,.4);color:var(--gold)}
+#dialogText{font-size:clamp(15px,1.35vw,18.5px);line-height:2.05;letter-spacing:.045em;
+  min-height:84px;white-space:pre-wrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#dialogText .nar{color:#c3b8ad}
+#dialogText .em{color:var(--rose)}
+#hint{position:absolute;right:26px;bottom:12px;font-size:10px;letter-spacing:.3em;color:#5d5450;
+  animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.35}50%{opacity:.85}}
+
+/* ---------- choices ---------- */
+#choices{position:absolute;left:50%;bottom:220px;transform:translateX(-50%);
+  width:min(860px,90vw);display:flex;flex-direction:column;gap:11px;z-index:10;opacity:0;
+  pointer-events:none;transition:opacity .4s,transform .4s}
+#choices.on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.choice{position:relative;padding:16px 26px 16px 30px;background:rgba(12,9,14,.9);
+  border:1px solid rgba(255,255,255,.09);border-left:2px solid var(--rose);
+  color:#ece3d9;font-size:16px;text-align:left;cursor:pointer;letter-spacing:.05em;
+  transition:.28s;font-family:inherit;line-height:1.6}
+.choice:hover,.choice:focus{background:rgba(224,138,163,.12);border-color:rgba(224,138,163,.5);
+  border-left-color:var(--rose);padding-left:40px;outline:none}
+.choice .tag{display:inline-block;font-size:10px;letter-spacing:.24em;padding:2px 9px;margin-right:13px;
+  border:1px solid currentColor;opacity:.75;vertical-align:middle;transform:translateY(-1px)}
+.choice.love .tag{color:var(--rose)}
+.choice.hate .tag{color:#7fa6b0}
+.choice.love:hover{background:rgba(224,138,163,.14)}
+.choice.hate{border-left-color:#7fa6b0}
+.choice.hate:hover{background:rgba(127,166,176,.1);border-color:rgba(127,166,176,.45)}
+
+/* ---------- day card ---------- */
+#dayCard{position:absolute;inset:0;z-index:25;background:#000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s;pointer-events:none}
+#dayCard.on{opacity:1}
+#dayCard .t{font-size:clamp(22px,3vw,34px);letter-spacing:.6em;color:#e7dcd0;padding-left:.6em}
+#dayCard .s{margin-top:20px;font-size:11px;letter-spacing:.5em;color:#7a6f68;padding-left:.5em}
+#dayCard .line{width:1px;height:52px;background:linear-gradient(180deg,transparent,#8c7f74,transparent);margin-bottom:26px}
+
+/* ---------- title ---------- */
+#title{position:absolute;inset:0;z-index:60;background:#050408;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;transition:opacity 1.1s;overflow:hidden}
+#title.out{opacity:0;pointer-events:none}
+#title .war{position:absolute;inset:0;background-size:cover;background-position:center 30%;
+  opacity:.42;filter:saturate(.7) contrast(1.05);animation:slowzoom 30s ease-out forwards}
+@keyframes slowzoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+#title .wt{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 45%,rgba(5,4,8,.15),rgba(5,4,8,.92) 78%),
+  linear-gradient(180deg,rgba(5,4,8,.85),transparent 30%,rgba(5,4,8,.95))}
+#title .inner{position:relative;text-align:center;z-index:2;padding:20px}
+.tt{font-size:clamp(44px,8vw,92px);letter-spacing:.28em;padding-left:.28em;color:#f2e8dd;
+  text-shadow:0 0 40px rgba(224,138,163,.24),0 0 120px rgba(140,20,32,.2);line-height:1.1}
+.ts{margin-top:26px;font-size:11px;letter-spacing:.62em;color:#9b8e85;padding-left:.62em}
+.tline{width:120px;height:1px;background:linear-gradient(90deg,transparent,#8a5a68,transparent);margin:34px auto 0}
+#title .warn{margin-top:38px;font-size:10px;letter-spacing:.18em;color:#5f5550;max-width:80vw;line-height:1.9}
+.btns{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn{padding:13px 34px;background:rgba(20,14,20,.55);border:1px solid rgba(224,138,163,.34);
+  color:#efe4da;font-family:inherit;font-size:13px;letter-spacing:.34em;cursor:pointer;transition:.3s;
+  padding-left:calc(34px + .34em)}
+.btn:hover{background:rgba(224,138,163,.16);border-color:var(--rose);letter-spacing:.42em}
+.btn.ghost{border-color:rgba(255,255,255,.14);color:#a89c93}
+.btn.ghost:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.05)}
+
+/* ---------- modal / gallery ---------- */
+#modal{position:absolute;inset:0;z-index:80;background:rgba(3,2,4,.94);backdrop-filter:blur(6px);
+  display:none;flex-direction:column;padding:28px 30px;overflow:hidden}
+#modal.on{display:flex}
+#modal h2{margin:0 0 6px;font-size:16px;letter-spacing:.5em;font-weight:400;color:#e7dcd0}
+#modal .sub{font-size:10px;letter-spacing:.28em;color:#6d625c;margin-bottom:18px}
+#galGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+  gap:12px;padding-right:6px}
+#galGrid::-webkit-scrollbar{width:4px}
+#galGrid::-webkit-scrollbar-thumb{background:#4a3a40}
+.galItem{position:relative;aspect-ratio:1/1;background:#0a080c;border:1px solid rgba(255,255,255,.07);
+  cursor:pointer;overflow:hidden;transition:.25s}
+.galItem img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:.35s}
+.galItem:hover{border-color:rgba(224,138,163,.5)}
+.galItem:hover img{opacity:1;transform:scale(1.06)}
+.galItem span{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font-size:10px;
+  letter-spacing:.08em;background:linear-gradient(180deg,transparent,rgba(0,0,0,.92));color:#cfc3b8}
+#modal .close{position:absolute;top:20px;right:24px;width:34px;height:34px;border:1px solid rgba(255,255,255,.18);
+  background:none;color:#cbbfb4;font-size:16px;cursor:pointer;line-height:1}
+#lightbox{position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.94);display:none;
+  align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:30px}
+#lightbox.on{display:flex}
+#lightbox img{max-width:90vw;max-height:78vh;box-shadow:0 20px 70px rgba(0,0,0,.9)}
+#lightbox p{font-size:12px;letter-spacing:.16em;color:#a89c93;margin:0}
+
+/* ---------- ending ---------- */
+#ending{position:absolute;inset:0;z-index:70;background:#040306;display:none;
+  flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center;overflow:hidden}
+#ending.on{display:flex}
+#ending .ebg{position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:.2;filter:blur(2px) saturate(.6)}
+#ending .ev{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent,rgba(4,3,6,.96) 76%)}
+#ending .econ{position:relative;max-width:720px;z-index:2}
+#ending .no{font-size:10px;letter-spacing:.5em;color:#7d6f68;margin-bottom:26px}
+#ending .et{font-size:clamp(26px,4.4vw,44px);letter-spacing:.2em;color:#f0e6db;margin:0 0 30px;
+  line-height:1.5;text-shadow:0 0 50px rgba(224,138,163,.2)}
+#ending .eb{font-size:14.5px;line-height:2.2;color:#b7aaa1;letter-spacing:.05em;text-align:left;
+  white-space:pre-wrap;margin:0 auto;max-width:600px}
+#ending .ef{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- toast ---------- */
+#toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:75;
+  padding:10px 24px;background:rgba(10,7,10,.9);border:1px solid rgba(224,138,163,.35);
+  font-size:11px;letter-spacing:.3em;color:#e0d5ca;opacity:0;transition:.4s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+
+@media (max-width:720px){
+  #dialog{bottom:10px;width:94vw;padding:28px 22px 24px;min-height:150px}
+  #dialogText{font-size:15px;line-height:1.95}
+  #choices{bottom:200px;width:92vw}
+  .choice{font-size:14.5px;padding:14px 18px 14px 20px}
+  #cg{max-width:94vw;max-height:60vh}
+  #hud{padding:12px 14px}
+  .meter{width:52px}.meter.aff{width:46px}
+  .stat{font-size:9.5px;gap:6px}
+  #stats{gap:6px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bgBack"></div>
+  <div id="cgWrap"><img id="cg" alt=""></div>
+  <div id="tint"></div>
+  <div id="grain"></div>
+  <div id="scan"></div>
+  <div id="bloodVig"></div>
+  <div id="flash"></div>
+
+  <div id="hud">
+    <div id="dayLabel">序章<small>樱坂公寓 · 404</small></div>
+    <div id="stats"></div>
+  </div>
+
+  <div id="dialog">
+    <div id="nameplate">旁白</div>
+    <div id="dialogText"></div>
+    <div id="hint">点击继续</div>
+  </div>
+
+  <div id="choices"></div>
+
+  <div id="dayCard"><div class="t"></div><div class="s"></div></div>
+
+  <div id="title">
+    <div class="war" style="background-image:url('assets/a_kimono.webp')"></div>
+    <div class="wt"></div>
+    <div class="inner">
+      <div class="tt">双 生</div>
+      <div class="ts">Y A N D E R E · 4 0 4</div>
+      <div class="tline"></div>
+      <div class="btns">
+        <button class="btn" id="startBtn">开 始</button>
+        <button class="btn ghost" id="galBtn">C G 图 鉴</button>
+      </div>
+      <div class="warn">本作含跟踪、恐吓、自伤暗示等恐怖描写及强烈病娇表现<br>请酌情游玩 · 点击任意处开始</div>
+    </div>
+  </div>
+
+  <div id="modal">
+    <button class="close" id="galClose">×</button>
+    <h2>C G 图 鉴</h2>
+    <div class="sub">3 3 张 · 已收录全部影像</div>
+    <div id="galGrid"></div>
+  </div>
+
+  <div id="lightbox"><img alt=""><p></p></div>
+
+  <div id="ending">
+    <div class="ebg"></div>
+    <div class="ev"></div>
+    <div class="econ">
+      <div class="no">E N D I N G</div>
+      <h1 class="et"></h1>
+      <div class="eb"></div>
+      <div class="ef">
+        <button class="btn" id="againBtn">再 来 一 次</button>
+        <button class="btn ghost" id="endGalBtn">C G 图 鉴</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════════════ 基础 ══════════════════ */
+const $ = s => document.querySelector(s);
+const clamp = (v,a=0,b=100) => Math.max(a,Math.min(b,v));
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+
+const IMG = {
+  a_kimono:'assets/a_kimono.webp',
+  a_normal:'assets/a_normal.webp',
+  a_stroll:'assets/a_stroll.png',
+  a_sakura:'assets/a_sakura.png',
+  a_song:'assets/a_song.png',
+  a_shiba:'assets/a_shiba.png',
+  a_tower:'assets/a_tower.png',
+  a_hide:'assets/a_hide.png',
+  a_plush:'assets/a_plush.png',
+  a_dress:'assets/a_dress.png',
+  a_sushi:'assets/a_sushi.png',
+  a_foot:'assets/a_foot.png',
+  a_knife:'assets/a_knife.png',
+  a_bite:'assets/a_bite.png',
+  a_gift:'assets/a_gift.png',
+  a_doll:'assets/a_doll.png',
+  a_bedhead:'assets/a_bedhead.png',
+  a_curtain:'assets/a_curtain.png',
+  a_walk:'assets/a_walk.png',
+  b_normal:'assets/b_normal.webp',
+  b_cook:'assets/b_cook.png',
+  b_makeup:'assets/b_makeup.png',
+  b_mic:'assets/b_mic.png',
+  b_hug:'assets/b_hug.png',
+  b_smile:'assets/b_smile.png',
+  b_door:'assets/b_door.png',
+  b_under:'assets/b_under.png',
+  b_milk:'assets/b_milk.png',
+  b_sausage:'assets/b_sausage.png',
+  b_cat:'assets/b_cat.png',
+  b_blanket:'assets/b_blanket.png',
+  b_crouch:'assets/b_crouch.png',
+  b_tongue:'assets/b_tongue.webp'
+};
+const CAP = {
+  a_kimono:'孙笑川 · 变身前 · 樱', a_normal:'孙笑川 · 变身后 · 西装',
+  a_stroll:'孙笑川 · 散步', a_sakura:'孙笑川 · 赏樱', a_song:'孙笑川 · 日语歌',
+  a_shiba:'孙笑川 · 柴犬', a_tower:'孙笑川 · 东京塔', a_hide:'孙笑川 · 捉迷藏',
+  a_plush:'孙笑川 · 樱花玩偶', a_dress:'孙笑川 · 梳妆和服', a_sushi:'孙笑川 · 寿司',
+  a_foot:'孙笑川 · 足汤',
+  a_knife:'孙笑川 · 刀', a_bite:'孙笑川 · 咬', a_gift:'孙笑川 · 礼物盒',
+  a_doll:'孙笑川 · 芭比', a_bedhead:'孙笑川 · 床头', a_curtain:'孙笑川 · 窗帘',
+  a_walk:'孙笑川 · 抬腿慢走',
+  b_normal:'郭德肛 · 日常', b_cook:'郭德肛 · 做饭', b_makeup:'郭德肛 · 化妆',
+  b_mic:'郭德肛 · 话筒', b_hug:'郭德肛 · 拥抱', b_smile:'郭德肛 · 变身后 · 微笑',
+  b_door:'郭德肛 · 门缝', b_under:'郭德肛 · 床底', b_milk:'郭德肛 · 牛奶',
+  b_sausage:'郭德肛 · 烤肠', b_cat:'郭德肛 · 猫咪', b_blanket:'郭德肛 · 盖被子',
+  b_crouch:'郭德肛 · 蹲下抬头', b_tongue:'郭德肛 · 伸手'
+};
+
+/* ══════════════════ 音频 ══════════════════ */
+const AX = {
+  ctx:null, master:null, droneGain:null, heartTimer:null, enabled:true,
+  init(){
+    if(this.ctx) return;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return;
+    this.ctx = new C();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.9;
+    this.master.connect(this.ctx.destination);
+    // 低频环境音
+    const g = this.ctx.createGain(); g.gain.value = 0;
+    const lp = this.ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=220;
+    const o1 = this.ctx.createOscillator(); o1.type='sine'; o1.frequency.value=55;
+    const o2 = this.ctx.createOscillator(); o2.type='sine'; o2.frequency.value=82.4;
+    const o3 = this.ctx.createOscillator(); o3.type='triangle'; o3.frequency.value=110; o3.detune.value=-8;
+    const g3 = this.ctx.createGain(); g3.gain.value=.22;
+    o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp);
+    lp.connect(g); g.connect(this.master);
+    const lfo = this.ctx.createOscillator(); lfo.frequency.value=.07;
+    const lg = this.ctx.createGain(); lg.gain.value=70;
+    lfo.connect(lg); lg.connect(lp.frequency);
+    o1.start(); o2.start(); o3.start(); lfo.start();
+    this.droneGain = g;
+    g.gain.linearRampToValueAtTime(0.045, this.ctx.currentTime+3);
+  },
+  drone(level){
+    if(!this.ctx||!this.droneGain) return;
+    this.droneGain.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.droneGain.gain.linearRampToValueAtTime(level, this.ctx.currentTime+1.6);
+  },
+  sting(){
+    if(!this.ctx||!this.enabled) return;
+    const t=this.ctx.currentTime, dur=.9;
+    const buf=this.ctx.createBuffer(1,this.ctx.sampleRate*dur,this.ctx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);}
+    const src=this.ctx.createBufferSource(); src.buffer=buf;
+    const bp=this.ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=.7;
+    const g=this.ctx.createGain(); g.gain.value=.16;
+    src.connect(bp); bp.connect(g); g.connect(this.master); src.start(t);
+    const osc=this.ctx.createOscillator(); osc.type='sawtooth';
+    osc.frequency.setValueAtTime(150,t); osc.frequency.exponentialRampToValueAtTime(38,t+.8);
+    const og=this.ctx.createGain(); og.gain.setValueAtTime(.001,t);
+    og.gain.exponentialRampToValueAtTime(.09,t+.03); og.gain.exponentialRampToValueAtTime(.0008,t+.85);
+    osc.connect(og); og.connect(this.master); osc.start(t); osc.stop(t+.9);
+  },
+  heartbeat(on){
+    if(this.heartTimer){clearInterval(this.heartTimer);this.heartTimer=null;}
+    if(!on||!this.ctx) return;
+    const thump=(delay,vol)=>{
+      if(!this.ctx) return;
+      const t=this.ctx.currentTime+delay;
+      const o=this.ctx.createOscillator(); o.type='sine';
+      o.frequency.setValueAtTime(72,t); o.frequency.exponentialRampToValueAtTime(34,t+.18);
+      const g=this.ctx.createGain(); g.gain.setValueAtTime(.001,t);
+      g.gain.exponentialRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+.26);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t+.3);
+    };
+    const beat=()=>{ thump(0,.15); thump(.22,.09); };
+    beat();
+    this.heartTimer=setInterval(beat,1150);
+  },
+  click(){
+    if(!this.ctx||!this.enabled) return;
+    const t=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(); o.type='square'; o.frequency.value=320;
+    const g=this.ctx.createGain(); g.gain.setValueAtTime(.02,t);
+    g.gain.exponentialRampToValueAtTime(.0006,t+.05);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+.06);
+  }
+};
+
+/* ══════════════════ 状态 ══════════════════ */
+const state = {
+  affA:12, affB:12, yanA:6, yanB:6, fear:0,
+  night:0, tie:0, day:0, seen:new Set(), busy:false
+};
+
+const sev = { a:0, b:0 };   // 已播放的恐怖层级
+const unlocked = JSON.parse(localStorage.getItem('y404_end')||'[]');
+
+/* ══════════════════ DOM ══════════════════ */
+const el = {
+  bg:$('#bgBack'), cg:$('#cg'), dialog:$('#dialog'), name:$('#nameplate'),
+  text:$('#dialogText'), hint:$('#hint'), choices:$('#choices'),
+  hud:$('#hud'), day:$('#dayLabel'), stats:$('#stats'),
+  title:$('#title'), dayCard:$('#dayCard'), blood:$('#bloodVig'), flash:$('#flash'),
+  scan:$('#scan'), modal:$('#modal'), gal:$('#galGrid'), lightbox:$('#lightbox'),
+  ending:$('#ending'), toast:$('#toast')
+};
+
+/* ══════════════════ 渲染工具 ══════════════════ */
+let curImg = null, imgSeq = 0;
+function showImage(key, opts={}){
+  if(!key) return;
+  if(curImg===key){
+    if(opts.cls) el.cg.classList.add(opts.cls);
+    else el.cg.classList.remove('closeup');
+    return;
+  }
+  curImg = key;
+  const my = ++imgSeq;
+  const src = IMG[key];
+  el.bg.style.backgroundImage = `url('${src}')`;
+  el.bg.classList.add('on');
+  const img = el.cg;
+  img.classList.remove('on','closeup');
+  img.classList.add('hide');
+  setTimeout(()=>{
+    if(my !== imgSeq) return;
+    img.src = src;
+    // 轻微不同的构图，缓解同图复用
+    img.style.objectPosition = opts.pos || 'center 32%';
+    if(opts.cls) img.classList.add(opts.cls);
+    requestAnimationFrame(()=>{ img.classList.remove('hide'); img.classList.add('on'); });
+  }, 220);
+  state.seen.add(key);
+}
+function hideImage(){
+  el.cg.classList.remove('on'); el.cg.classList.add('hide'); curImg=null;
+}
+
+/* 打字机 */
+let typing=false, typeTimer=null, fullText='', onDone=null;
+function typeText(txt){
+  el.text.innerHTML='';
+  fullText = txt;
+  typing = true;
+  const html = txt;
+  // 支持简单标记：[em]..[/em]
+  let i=0, out='', buf=txt;
+  const plain = txt.replace(/\[em\]|\[\/em\]/g,'');
+  el.text.textContent='';
+  const speed = 24;
+  clearInterval(typeTimer);
+  typeTimer = setInterval(()=>{
+    i++;
+    if(i>=plain.length){ finishType(); return; }
+    el.text.textContent = plain.slice(0,i);
+  }, speed);
+  function finishType(){
+    clearInterval(typeTimer);
+    typing=false;
+    el.text.innerHTML = txt.replace(/\[em\]/g,'<span class="em">').replace(/\[\/em\]/g,'</span>');
+  }
+  typeText._finish = finishType;
+}
+function finishTyping(){ if(typing && typeText._finish) typeText._finish(); }
+
+/* ══════════════════ HUD ══════════════════ */
+function buildStats(){
+  el.stats.innerHTML = `
+    <div class="stat"><span class="nm a">孙</span><div class="meter aff"><i id="mA1"></i></div>
+      <div class="meter yan"><i id="mA2"></i></div><span class="v" id="vA">0</span></div>
+    <div class="stat"><span class="nm b">郭</span><div class="meter aff"><i id="mB1"></i></div>
+      <div class="meter yan"><i id="mB2"></i></div><span class="v" id="vB">0</span></div>`;
+}
+function updateStats(){
+  const set=(id,v)=>$(id).style.width=v+'%';
+  set('#mA1',state.affA); set('#mA2',state.yanA);
+  set('#mB1',state.affB); set('#mB2',state.yanB);
+  $('#vA').textContent = Math.round((state.affA+state.yanA)/2);
+  $('#vB').textContent = Math.round((state.affB+state.yanB)/2);
+  document.body.classList.toggle('horror', Math.max(state.yanA,state.yanB)>=55);
+}
+function setDay(label, sub){
+  el.day.innerHTML = `${label}<small>${sub||''}</small>`;
+}
+
+/* ══════════════════ 特效 ══════════════════ */
+function fxShake(){ document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
+function fxFlash(){ el.flash.classList.remove('go'); void el.flash.offsetWidth; el.flash.classList.add('go'); }
+function fxBlood(on){ el.blood.classList.toggle('on',on); }
+function fxScan(on){ el.scan.classList.toggle('on',on); }
+function fxSting(){ AX.sting(); }
+async function showDayCard(main, sub){
+  const dc = el.dayCard;
+  dc.querySelector('.t').textContent = main;
+  dc.querySelector('.s').textContent = sub;
+  dc.classList.add('on');
+  await wait(1500);
+  dc.classList.remove('on');
+  await wait(700);
+}
+
+/* ══════════════════ 剧情引擎 ══════════════════ */
+let scene=null, lines=[], li=0, awaitingChoice=false;
+const SC = {};
+
+function goto(id){
+  if(!id) return;
+  let node = typeof id === 'function' ? id() : SC[id];
+  if(!node) { console.warn('missing node', id); return; }
+  if(node.build) node = node.build();
+  scene = node;
+  lines = node.lines || [];
+  li = 0;
+  awaitingChoice=false;
+  el.choices.classList.remove('on'); el.choices.innerHTML='';
+  el.dialog.classList.add('on');
+  el.hud.classList.add('on');
+  if(node.day){ state.day=node.dayN||state.day; setDay(node.day, node.phase||''); }
+  if(node.horror){ fxScan(true); AX.drone(.075); AX.heartbeat(true); }
+  else { fxScan(false); AX.drone(.04); AX.heartbeat(false); }
+  if(node.onEnter) node.onEnter();
+  updateStats();
+  showLine();
+}
+
+function showLine(){
+  const L = lines[li];
+  if(!L){ afterLines(); return; }
+  if(L.n===undefined) L.n='旁白';
+  // 换图
+  if(L.img) showImage(L.img, {pos:L.pos, cls:L.cls});
+  if(L.hide) hideImage();
+  // 名牌
+  el.name.textContent = L.n;
+  el.name.className = '';
+  if(L.n==='郭德肛') el.name.classList.add('b');
+  if(L.n==='手机'||L.n==='信'||L.n==='便签'||L.n==='系统') el.name.classList.add('sys');
+  if(L.n==='旁白') el.name.textContent='·';
+  // 文本
+  typeText(L.t);
+  // 特效
+  if(L.fx==='shake') setTimeout(fxShake,180);
+  if(L.fx==='flash') setTimeout(fxFlash,60);
+  if(L.fx==='sting') setTimeout(fxSting,120);
+  el.hint.textContent = (li===lines.length-1 && !scene.choices) ? '点击继续' : '点击继续';
+}
+
+function advance(){
+  if(state.busy || awaitingChoice) return;
+  if(typing){ finishTyping(); return; }
+  li++;
+  if(li < lines.length){ showLine(); }
+  else afterLines();
+}
+
+function afterLines(){
+  if(scene.choices){ showChoices(scene.choices); return; }
+  if(scene.fxEnd==='sting') fxSting();
+  const nx = scene.next;
+  if(typeof nx === 'string') goto(nx);
+  else if(typeof nx === 'function') goto(nx());
+}
+
+function showChoices(list){
+  awaitingChoice = true;
+  el.choices.innerHTML='';
+  list.forEach((c,i)=>{
+    const b=document.createElement('button');
+    b.className='choice '+(c.tag==='hate'?'hate':'love');
+    b.innerHTML = `<span class="tag">${c.tagName||(c.tag==='hate'?'冷落':'疼爱')}</span>${c.t}`;
+    b.onclick = ()=>pick(c);
+    el.choices.appendChild(b);
+  });
+  el.choices.classList.add('on');
+}
+
+function pick(c){
+  AX.click();
+  awaitingChoice=false;
+  el.choices.classList.remove('on');
+  // 数值
+  if(c.add){
+    for(const k in c.add){
+      if(k==='fear') state.fear = clamp(state.fear + c.add[k], 0, 30);
+      else state[k] = clamp(state[k] + c.add[k]);
+    }
+  }
+  updateStats();
+  if(c.toast) toast(c.toast);
+  if(c.reply && c.reply.length){
+    scene = { lines:c.reply, next:c.next, build:null };
+    lines = c.reply; li=0;
+    if(c.fx) c.fx();
+    showLine();
+  } else {
+    goto(c.next);
+  }
+}
+
+/* ══════════════════ 恐怖层级（按夜推进） ══════════════════ */
+function pickHorrorChar(){
+  if(state.yanA > state.yanB + 2) return 'a';
+  if(state.yanB > state.yanA + 2) return 'b';
+  state.tie++;
+  return state.tie % 2 ? 'a' : 'b';
+}
+
+const TIER = {
+  a:[null,
+    ()=>[
+      {n:'旁白', t:'凌晨三点，走廊的灯灭了。他站在门口，已经换下了和服——黑西装、白衬衫，头发梳得一丝不乱。', img:'a_normal', pos:'center 30%'},
+      {n:'孙笑川', t:'「这样，是不是更像会一直陪着你的人？」'},
+      {n:'旁白', t:'他笑得很得体，得体到不像活人。你这才发现，他手里握着一把水果刀。'},
+      {n:'旁白', t:'刀锋没有朝向你。他把它抵在了自己的小臂上。', fx:'sting'},
+      {n:'孙笑川', t:'「你今天，和他说了三十七句话。」'},
+      {n:'孙笑川', t:'「和我说了四句。」'},
+      {n:'孙笑川', t:'「你不看我，我就让你记住我。」'},
+      {n:'旁白', t:'刀压下去的一瞬，你抓住了他的手腕。他非但不恼，反而笑得更深了。', fx:'shake'},
+      {n:'孙笑川', t:'「你抓我了。你选我了。」', img:'a_knife', pos:'center 35%'}
+    ],
+    ()=>[
+      {n:'旁白', t:'你醒来时，手背是湿的。', img:'a_bite', pos:'center 30%'},
+      {n:'旁白', t:'孙笑川蹲在床边，握着你的手，牙齿轻轻嵌在你的指节上。'},
+      {n:'孙笑川', t:'「别动。我在记住你的味道。」'},
+      {n:'旁白', t:'他松开，舔了舔嘴角。手背上留着一圈浅浅的牙印，不疼，却很清楚。'},
+      {n:'孙笑川', t:'「这样，就算你走到他那里，身上也有我的记号。」'},
+      {n:'旁白', t:'他把那只手贴在自己脸上，闭起眼，像是在听什么。'}
+    ],
+    ()=>[
+      {n:'旁白', t:'门口放着一个礼物盒，红丝带系得一丝不苟。', img:'a_gift', pos:'center 30%'},
+      {n:'旁白', t:'你拆开。里面是照片——你睡着的样子，角度来自床尾。'},
+      {n:'旁白', t:'照片背面写着：「你看，我一直在。」'},
+      {n:'旁白', t:'身后传来呼吸声。孙笑川不知何时站在了那里，西装上还带着夜里的凉气。'},
+      {n:'孙笑川', t:'「下一个盒子会更大。」'},
+      {n:'孙笑川', t:'「你猜，里面会是什么？」', fx:'sting'}
+    ],
+    ()=>[
+      {n:'旁白', t:'儿童房的门开着。孙笑川盘腿坐在地毯上，手里捏着一个金发娃娃。', img:'a_doll', pos:'center 35%'},
+      {n:'孙笑川', t:'「来，坐这儿。我们玩过家家。」'},
+      {n:'旁白', t:'他把娃娃放进你手里，又拿起另一个，让两个娃娃面对面。'},
+      {n:'孙笑川', t:'「这个是新娘。这个是我。」'},
+      {n:'旁白', t:'他捏着娃娃的手，一下，一下，让它们点头。'},
+      {n:'孙笑川', t:'「你看，多听话。它们不会说，要去找别人。」'},
+      {n:'旁白', t:'他抬起眼。娃娃的脸，被灯照得发白。'}
+    ],
+    ()=>[
+      {n:'旁白', t:'你翻身时，看见床的另一头坐着一个人。', img:'a_bedhead', pos:'center 40%'},
+      {n:'孙笑川', t:'「别怕。我只是想看你睡着的样子。」'},
+      {n:'旁白', t:'你闭眼。再睁开，窗帘后多了一道细长的影子。', img:'a_curtain', pos:'center 35%'},
+      {n:'旁白', t:'他站在窗帘和窗之间，笑着，一动不动。月光把他的眼镜照成两片白。'},
+      {n:'旁白', t:'你逃出房间。走廊尽头，他正朝你走来——', img:'a_walk', pos:'center 30%', fx:'sting'},
+      {n:'旁白', t:'一步，一顿。膝盖抬得很高，脚悬在半空才缓缓落下。像在丈量什么。'},
+      {n:'孙笑川', t:'「别跑。跑起来，我会更想追。」', fx:'shake'}
+    ]
+  ],
+  b:[null,
+    ()=>[
+      {n:'旁白', t:'凌晨三点。客厅没开灯，可你知道有人在看你。', img:'b_smile', pos:'center 30%'},
+      {n:'旁白', t:'郭德肛坐在沙发正中央。脸白得像纸，蓝黑的眼窝，黑唇咧到耳根。'},
+      {n:'郭德肛', t:'「醒啦？」'},
+      {n:'旁白', t:'他保持着那个笑容，一动不动地看了你很久。久到你以为那是个人偶。'},
+      {n:'郭德肛', t:'「你今天，和那个穿和服的，说了三十七句话。」'},
+      {n:'郭德肛', t:'「和我说了四句。」'},
+      {n:'旁白', t:'他歪了歪头。脖子发出很轻的一声响。', fx:'sting'},
+      {n:'郭德肛', t:'「没关系。我数得清就好。」'}
+    ],
+    ()=>[
+      {n:'旁白', t:'半夜，门缝里塞进来一条影子。有人蹲在门外，已经蹲了很久。', img:'b_door', pos:'center 30%'},
+      {n:'旁白', t:'你猛地拉开门。', fx:'flash'},
+      {n:'旁白', t:'郭德肛就蹲在门口，仰起头看你，白脸红唇，笑得像个等着被表扬的孩子。', img:'b_crouch', pos:'center 35%'},
+      {n:'郭德肛', t:'「你终于发现我了。」'},
+      {n:'旁白', t:'他的膝盖已经蹲得发麻，却还是维持着那个仰视的角度。'},
+      {n:'郭德肛', t:'「我每天都在这个点来。你开门的时间，一天比一天晚。」'},
+      {n:'郭德肛', t:'「今天晚了十一分钟。我有一点难过。」'}
+    ],
+    ()=>[
+      {n:'旁白', t:'你半夜听见床底下有呼吸声。', img:'b_under', pos:'center 40%'},
+      {n:'旁白', t:'趴下去看。郭德肛躺在床底，双手交叠放在腹部，白脸朝着你，笑得安静。'},
+      {n:'郭德肛', t:'「嘘。我在陪你睡觉。」'},
+      {n:'旁白', t:'他从床底递上来一颗糖，糖纸被体温捂得发软。'},
+      {n:'郭德肛', t:'「你翻身的时候，床板会响。我数过了，一晚四十七次。」'},
+      {n:'郭德肛', t:'「今晚，我会数到第四十八次。」', fx:'sting'}
+    ],
+    ()=>[
+      {n:'旁白', t:'郭德肛端来一杯牛奶。杯子很凉，奶面上浮着一层细密的泡。', img:'b_milk', pos:'center 30%'},
+      {n:'郭德肛', t:'「喝了睡得好。」'},
+      {n:'旁白', t:'你喝了一口。甜的，甜得发腻，舌根压着一点说不出的苦。'},
+      {n:'郭德肛', t:'「好喝吗？我在里面，加了点好东西。」'},
+      {n:'郭德肛', t:'「别怕。是对身体好的东西。」'},
+      {n:'旁白', t:'他又从口袋里掏出一根烤肠，还冒着热气，直直递到你嘴边。', img:'b_sausage', pos:'center 30%', fx:'sting'},
+      {n:'郭德肛', t:'「吞下去。乖。我看着你吞。」'}
+    ],
+    ()=>[
+      {n:'旁白', t:'客厅的地毯上，多了一只小猫。郭德肛盘腿坐着，用戴手套的手逗它。', img:'b_cat', pos:'center 35%'},
+      {n:'郭德肛', t:'「来，你也过来。我们一起玩。」'},
+      {n:'旁白', t:'小猫蹭你的手。他也把头凑过来，蹭你的手背。'},
+      {n:'郭德肛', t:'「你也可以把我当猫咪。」'},
+      {n:'郭德肛', t:'「猫咪会一直待在家里。猫咪不会去找别人。」'},
+      {n:'旁白', t:'深夜，你感觉有人替你掖被角。睁开眼，白脸就在枕边，离你只有一寸。', img:'b_blanket', pos:'center 35%', fx:'sting'},
+      {n:'郭德肛', t:'「别动。会着凉。」'},
+      {n:'旁白', t:'他替你盖好被子，然后趴回床沿，继续看你。', img:'b_tongue', pos:'center 30%', fx:'shake'}
+    ]
+  ]
+};
+
+function nightNode(){
+  const t = state.night + 1;
+  state.night = t;
+  const who = pickHorrorChar();
+  const lines = TIER[who][t]();
+  return {
+    day: `第${['零','一','二','三','四','五','六'][t]||t}夜`, phase:'深 夜',
+    horror:true,
+    lines: lines,
+    next: t<5 ? ('d'+(t+1)+'b') : 'finale'
+  };
+}
+
+/* ══════════════════ 剧本 ══════════════════ */
+const DAY_LABEL = ['','第一日','第二日','第三日','第四日','第五日'];
+
+/* ---------- 序章 ---------- */
+SC.prologue = {
+  day:'序章', phase:'樱坂公寓 · 404',
+  lines:[
+    {n:'旁白', t:'樱坂公寓，404。租金便宜得不像话。中介只提醒了一句：晚上十点以后，不管谁敲门，都别说「进来」。'},
+    {n:'旁白', t:'搬进来的第一夜，门缝下塞进来两样东西。一份还烫手的饭盒，和一支沾着露水的樱花。'},
+    {n:'手机', t:'「新邻居？我住你对门。饭要趁热吃。——郭」'},
+    {n:'手机', t:'「樱花开得正好。改天带你去看看。——孙」'},
+    {n:'旁白', t:'你没有回。可门外的脚步声，一直没有走。'}
+  ],
+  choices:[
+    {t:'打开门，看看是谁。', tag:'love', tagName:'靠近',
+      add:{affA:4,affB:4,yanA:2,yanB:2,fear:1},
+      to:'楼上传来两声不同的「晚安」。你分不清是谁的。',
+      reply:[
+        {n:'旁白', t:'门外空无一人。只有两双不同的鞋印，一深一浅，停在你的门口。'},
+        {n:'旁白', t:'你回到屋里，把樱花插进玻璃杯。花瓣在灯下微微发颤。'}
+      ],
+      next:'d1b'},
+    {t:'装作不在，关灯上床。', tag:'hate', tagName:'回避',
+      add:{yanA:5,yanB:5,fear:1},
+      to:'门外的脚步，在你床边停住了。',
+      reply:[
+        {n:'旁白', t:'你屏住呼吸。门缝下的光被什么挡住了一瞬，又缓缓移开。'},
+        {n:'旁白', t:'凌晨，你听见有谁在门外很轻地说：「没关系，明天也一样。」'}
+      ],
+      next:'d1b'}
+  ]
+};
+
+/* ---------- 第一日 ---------- */
+SC.d1b = {
+  day:'第一日', phase:'黄 昏', dayN:1,
+  lines:[
+    {n:'旁白', t:'第二天傍晚，门铃响了三声。猫眼里是一张圆脸，光头，米色立领，笑得眼睛都陷进肉里。', img:'b_cook', pos:'center 30%'},
+    {n:'郭德肛', t:'「昨天那盒饭，你吃完了吗？」'},
+    {n:'旁白', t:'他拎着两袋菜，像回自己家一样进了厨房。'},
+    {n:'郭德肛', t:'「一个人住，别总吃外卖。我给你做。」'},
+    {n:'旁白', t:'油烟机响起来。他系围裙的姿势太熟练了，熟练得像已经在这里做过一千次饭。'}
+  ],
+  choices:[
+    {t:'「谢谢……很久没人给我做饭了。」', tag:'love', tagName:'疼爱',
+      add:{affB:11,yanB:5}, to:'郭德肛的好感上升了。',
+      reply:[
+        {n:'郭德肛', t:'「哎，这就对了。」'},
+        {n:'旁白', t:'他往锅里多打了一个蛋，动作轻快。'},
+        {n:'旁白', t:'你低头喝汤，没有注意到他站在你身后，看了你的后颈很久。'}
+      ], next:'d1a'},
+    {t:'「谁让你进来的？出去。」', tag:'hate', tagName:'冷落',
+      add:{affB:-12,yanB:16,fear:1}, to:'郭德肛的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'厨房里安静下来。他背对着你，握着锅铲的手停在半空。'},
+        {n:'郭德肛', t:'「……好。我出去。」'},
+        {n:'旁白', t:'他把火关了，饭菜一口没动。走到门口，他回过头，笑了一下。'},
+        {n:'郭德肛', t:'「明天我还来。你总会让我进来的。」'}
+      ], next:'d1a'}
+  ]
+};
+
+SC.d1a = {
+  day:'第一日', phase:'夜 樱', dayN:1,
+  lines:[
+    {n:'旁白', t:'楼下樱花道，孙笑川穿着和服，撑着一把红伞等你。和服、白粉、黑发，眼镜后一双细长的眼。', img:'a_kimono', pos:'center 26%'},
+    {n:'孙笑川', t:'「先陪我走一段吧。」'},
+    {n:'旁白', t:'河边的樱花开到极盛，花瓣落在水面上，像浮着一层不会化的雪。', img:'a_stroll', pos:'center 28%'},
+    {n:'孙笑川', t:'「这条路人少。我挑过的。」'},
+    {n:'旁白', t:'走累了，他停下来抬眼看你。粉色的光落在他的镜片上。', img:'a_sakura', pos:'center 28%'},
+    {n:'孙笑川', t:'「樱花一年只开一次。可我想让你，天天都看见。」'}
+  ],
+  choices:[
+    {t:'「那以后，每年都一起看。」', tag:'love', tagName:'疼爱',
+      add:{affA:11,yanA:5}, to:'孙笑川的好感上升了。',
+      reply:[
+        {n:'旁白', t:'他愣了一下，随即用袖口遮住嘴。耳根红了。'},
+        {n:'孙笑川', t:'「……每年。你说过的，每年。」'},
+        {n:'旁白', t:'他把这句话轻轻重复了三遍，像在把它刻进什么地方。'}
+      ], next:'n1'},
+    {t:'「花而已，看一次就够了。」', tag:'hate', tagName:'冷落',
+      add:{affA:-12,yanA:16,fear:1}, to:'孙笑川的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'他脸上的笑没有变，只是维持得太久，像被钉住了。'},
+        {n:'孙笑川', t:'「一次啊。那我把这一次，做得长一点。」'},
+        {n:'旁白', t:'他伸手，把树上开得最好的一枝，慢慢折了下来。'},
+        {n:'孙笑川', t:'「这样，它就永远不会谢了。」'}
+      ], next:'n1'}
+  ]
+};
+
+/* ---------- 第二日 ---------- */
+SC.d2b = {
+  day:'第二日', phase:'午 后', dayN:2,
+  lines:[
+    {n:'旁白', t:'镜子前，郭德肛执起化妆刷。他让你闭眼，刷毛扫过眼皮，像有人在你脸上落雪。', img:'b_makeup', pos:'center 30%'},
+    {n:'郭德肛', t:'「你上镜。可惜没人好好给你化过。」'},
+    {n:'旁白', t:'他描眉、点唇，动作温柔得过分，像在给一件收藏品抛光。'},
+    {n:'郭德肛', t:'「化好了。今天这张脸，只给我看，好不好？」'}
+  ],
+  choices:[
+    {t:'「好。只给你看。」', tag:'love', tagName:'疼爱',
+      add:{affB:10,yanB:6}, to:'郭德肛的好感上升了。',
+      reply:[
+        {n:'郭德肛', t:'「乖。」'},
+        {n:'旁白', t:'他用拇指擦过你的下唇，把多余的口红抹匀。'},
+        {n:'旁白', t:'镜子里，他的眼睛一直没有看妆，只看你。'}
+      ], next:'d2a'},
+    {t:'躲开他的手：「别碰我的脸。」', tag:'hate', tagName:'冷落',
+      add:{affB:-12,yanB:17,fear:1}, to:'郭德肛的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'化妆刷掉在地上。他弯腰去捡，捡了很久都没有起身。'},
+        {n:'郭德肛', t:'「……是我不好。手重了。」'},
+        {n:'旁白', t:'他抬起头时，妆台上的灯灭了一盏。'},
+        {n:'郭德肛', t:'「下次，我会轻轻的。」'}
+      ], next:'d2a'}
+  ]
+};
+
+SC.d2a = {
+  day:'第二日', phase:'傍 晚', dayN:2,
+  lines:[
+    {n:'旁白', t:'他跪坐在榻榻米上，手里握着一把折扇。屋里的灯笼把纸门照成暖橙色。', img:'a_song', pos:'center 28%'},
+    {n:'孙笑川', t:'「我给你唱一首。日语的老歌，我练了很久。」'},
+    {n:'旁白', t:'他的声音很轻，尾音有一点抖。唱到一半，他停下来看你。'},
+    {n:'孙笑川', t:'「……好听吗？」'},
+    {n:'旁白', t:'第二天，他抱来一只柴犬，说是朋友寄养的。', img:'a_shiba', pos:'center 30%'},
+    {n:'孙笑川', t:'「它叫小樱。你摸摸它。」'},
+    {n:'旁白', t:'柴犬把爪子搭在你膝上。他蹲在旁边看你笑，比狗还开心。'}
+  ],
+  choices:[
+    {t:'「好听。再唱一遍给我听。」', tag:'love', tagName:'疼爱',
+      add:{affA:10,yanA:6}, to:'孙笑川的好感上升了。',
+      reply:[
+        {n:'旁白', t:'他张了张嘴，好一会儿才重新开口。这一次，声音稳了很多。'},
+        {n:'孙笑川', t:'「那我天天唱。只唱给你一个人。」'},
+        {n:'旁白', t:'小樱趴在他脚边，听着听着就睡着了。'}
+      ], next:'n2'},
+    {t:'「唱得一般，别唱了。」', tag:'hate', tagName:'冷落',
+      add:{affA:-12,yanA:17,fear:1}, to:'孙笑川的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'折扇停在他手里，没有再合上。'},
+        {n:'孙笑川', t:'「一般啊。」'},
+        {n:'旁白', t:'他低下头，很轻地又唱了一句，然后自己停了下来。'},
+        {n:'孙笑川', t:'「那我只在心里唱。你听不见，也没关系。」'}
+      ], next:'n2'}
+  ]
+};
+
+/* ---------- 第三日 ---------- */
+SC.d3b = {
+  day:'第三日', phase:'客 厅', dayN:3,
+  lines:[
+    {n:'旁白', t:'客厅被布置成了小型舞台。郭德肛握着话筒，清了清嗓子。', img:'b_mic', pos:'center 30%'},
+    {n:'郭德肛', t:'「今天也要加油！你是最棒的！……来，跟我一起说一遍。」'},
+    {n:'旁白', t:'他认真地把话筒递到你嘴边，眼里全是你。'},
+    {n:'郭德肛', t:'「说啊。说给我听。」'}
+  ],
+  choices:[
+    {t:'对着话筒说：「我会加油的。」', tag:'love', tagName:'疼爱',
+      add:{affB:10,yanB:6}, to:'郭德肛的好感上升了。',
+      reply:[
+        {n:'旁白', t:'他用力鼓掌，鼓到手都红了。'},
+        {n:'郭德肛', t:'「好听！真好听！」'},
+        {n:'旁白', t:'他把这段声音录了下来。你后来才知道，他每晚都放。'}
+      ], next:'d3a'},
+    {t:'把话筒推开：「幼稚。」', tag:'hate', tagName:'冷落',
+      add:{affB:-12,yanB:17,fear:1}, to:'郭德肛的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'话筒磕在茶几上，发出一声刺耳的尖啸。'},
+        {n:'郭德肛', t:'「……不幼稚的。」'},
+        {n:'旁白', t:'他小声地、固执地又说了一遍：「不幼稚的。」'},
+        {n:'郭德肛', t:'「你不听，我就一直说。说到你听为止。」'}
+      ], next:'d3a'}
+  ]
+};
+
+SC.d3a = {
+  day:'第三日', phase:'夜 樱', dayN:3,
+  lines:[
+    {n:'旁白', t:'东京塔下，人潮把你们挤在一起。他穿着和服走在街上，所有人都在看。', img:'a_tower', pos:'center 26%'},
+    {n:'孙笑川', t:'「他们在看我，还是在看你？」'},
+    {n:'旁白', t:'他忽然拉住你的手腕，拐进一条僻静的小巷。'},
+    {n:'孙笑川', t:'「我们来玩捉迷藏。你数到十。」'},
+    {n:'旁白', t:'你数完回头。他就躲在门后，只露出一双眼睛和半张脸。', img:'a_hide', pos:'center 30%'},
+    {n:'孙笑川', t:'「……你找到我了。」'},
+    {n:'孙笑川', t:'「所以，你要对我负责。」'}
+  ],
+  choices:[
+    {t:'「找到你了。那我不放开。」', tag:'love', tagName:'疼爱',
+      add:{affA:10,yanA:6}, to:'孙笑川的好感上升了。',
+      reply:[
+        {n:'旁白', t:'他从门后走出来，笑得很轻，像是怕把什么惊醒了。'},
+        {n:'孙笑川', t:'「你说的。别反悔。」'},
+        {n:'旁白', t:'东京塔的灯亮起来，把巷子照成橘色。他一直没松开你的手。'}
+      ], next:'n3'},
+    {t:'「幼稚。我不玩。」', tag:'hate', tagName:'冷落',
+      add:{affA:-12,yanA:17,fear:1}, to:'孙笑川的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'他站在门后没有动，笑容一点点僵住。'},
+        {n:'孙笑川', t:'「不玩啊。」'},
+        {n:'旁白', t:'他慢慢把门合上，只留一条缝。'},
+        {n:'孙笑川', t:'「那我就在这儿等你。等到你肯来找我。」'}
+      ], next:'n3'}
+  ]
+};
+
+/* ---------- 第四日 ---------- */
+SC.d4b = {
+  day:'第四日', phase:'玄 关', dayN:4,
+  lines:[
+    {n:'旁白', t:'你在玄关换鞋，郭德肛忽然从背后抱住你。米色布料上有淡淡的葱姜味。', img:'b_hug', pos:'center 32%'},
+    {n:'郭德肛', t:'「今天辛苦了。」'},
+    {n:'旁白', t:'他抱得很紧，紧到你能听见他胸腔里的心跳，一下，一下，慢得不正常。'},
+    {n:'郭德肛', t:'「别动。让我抱满三分钟。我数着呢。」'}
+  ],
+  choices:[
+    {t:'靠进他怀里，闭上眼。', tag:'love', tagName:'疼爱',
+      add:{affB:10,yanB:7}, to:'郭德肛的好感上升了。',
+      reply:[
+        {n:'旁白', t:'他数到一百八十，才松开手。'},
+        {n:'郭德肛', t:'「很好。今天没有少一秒。」'},
+        {n:'旁白', t:'他替你理好衣领，手指在你颈侧停留了一会儿。'}
+      ], next:'d4a'},
+    {t:'用力挣开：「放开我。」', tag:'hate', tagName:'冷落',
+      add:{affB:-13,yanB:18,fear:1}, to:'郭德肛的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'他没有立刻松手。你感觉到他的手臂又收紧了一点。'},
+        {n:'郭德肛', t:'「……还差四十一秒。」'},
+        {n:'旁白', t:'数完最后四十一秒，他才慢慢放开，退回到阴影里。'},
+        {n:'郭德肛', t:'「今天的，我记下了。」'}
+      ], next:'d4a'}
+  ]
+};
+
+SC.d4a = {
+  day:'第四日', phase:'雨', dayN:4,
+  lines:[
+    {n:'旁白', t:'他递来一只粉色的樱花玩偶，绒毛上还带着店里的香气。', img:'a_plush', pos:'center 30%'},
+    {n:'孙笑川', t:'「和它一样。软软的，不会跑。」'},
+    {n:'旁白', t:'回到住处，他让你坐在镜前，替你梳头、簪花、系腰带。', img:'a_dress', pos:'center 30%'},
+    {n:'孙笑川', t:'「抬头。让我看看。」'},
+    {n:'旁白', t:'镜子里，他站在你身后，手停在你肩上，很久没有拿开。'},
+    {n:'孙笑川', t:'「这样，就像我们真的要成亲了。」'}
+  ],
+  choices:[
+    {t:'「那我们就成亲。」', tag:'love', tagName:'疼爱',
+      add:{affA:10,yanA:7}, to:'孙笑川的好感上升了。',
+      reply:[
+        {n:'旁白', t:'他握着簪子的手停住了。镜子里，他的眼睛忽然亮了一下。'},
+        {n:'孙笑川', t:'「……这种话，不能说假的。」'},
+        {n:'旁白', t:'他低下头，把额头轻轻抵在你的发顶。'},
+        {n:'孙笑川', t:'「说了，就要算数。」'}
+      ], next:'n4'},
+    {t:'「玩偶太幼稚了，拿开。」', tag:'hate', tagName:'冷落',
+      add:{affA:-13,yanA:18,fear:1}, to:'孙笑川的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'他没有把玩偶收回去，只是抱得更紧了一点。'},
+        {n:'孙笑川', t:'「幼稚啊。」'},
+        {n:'旁白', t:'镜子里，他替你把最后一支簪子插好，动作很轻。'},
+        {n:'孙笑川', t:'「没关系。幼稚的东西，才不会被你丢掉。」'}
+      ], next:'n4'}
+  ]
+};
+
+/* ---------- 第五日 ---------- */
+SC.d5b = {
+  day:'第五日', phase:'傍 晚', dayN:5,
+  lines:[
+    {n:'旁白', t:'傍晚，郭德肛坐在你对面，伸出一根手指点了点你。', img:'b_normal', pos:'center 30%'},
+    {n:'郭德肛', t:'「你今天心情不好，对不对？我看得出来。」'},
+    {n:'旁白', t:'他什么都没问，只是把切好的水果推到你面前。'},
+    {n:'郭德肛', t:'「吃。吃完就没事了。有我呢。」'}
+  ],
+  choices:[
+    {t:'「有你在，好像真的没事了。」', tag:'love', tagName:'疼爱',
+      add:{affB:10,yanB:7}, to:'郭德肛的好感上升了。',
+      reply:[
+        {n:'郭德肛', t:'「那就好，那就好。」'},
+        {n:'旁白', t:'他笑得很满足。窗外的天色一点点暗下来，他没有去开灯。'},
+        {n:'郭德肛', t:'「这样，你就只看得到我了。」'}
+      ], next:'d5a'},
+    {t:'「我不需要你管。」', tag:'hate', tagName:'冷落',
+      add:{affB:-13,yanB:18,fear:1}, to:'郭德肛的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'他把水果一块一块收回去，摆得整整齐齐。'},
+        {n:'郭德肛', t:'「好。我不管。」'},
+        {n:'旁白', t:'他站起身，俯身在你耳边，声音很轻。'},
+        {n:'郭德肛', t:'「等你需要的时候，就来不及了。」'}
+      ], next:'d5a'}
+  ]
+};
+
+SC.d5a = {
+  day:'第五日', phase:'祭典前夜', dayN:5,
+  lines:[
+    {n:'旁白', t:'他带你去吃寿司。生鱼片在灯下泛着光，他把最好的一块夹到你碟子里。', img:'a_sushi', pos:'center 30%'},
+    {n:'孙笑川', t:'「多吃点。你最近瘦了。」'},
+    {n:'旁白', t:'饭后，你们坐在温泉旅馆的木廊上，把脚泡进冒着热气的足汤。', img:'a_foot', pos:'center 30%'},
+    {n:'孙笑川', t:'「水温刚好。」'},
+    {n:'旁白', t:'他忽然俯下身。水汽里，他的脸贴近你的脚踝。', img:'a_foot', pos:'center 78%', cls:'closeup'},
+    {n:'孙笑川', t:'「别动。让我看看，你今天走了多少路。」'},
+    {n:'孙笑川', t:'「都是为了来找我，对不对？」'}
+  ],
+  choices:[
+    {t:'「走了多远，都是来找你的。」', tag:'love', tagName:'疼爱',
+      add:{affA:11,yanA:7}, to:'孙笑川的好感上升了。',
+      reply:[
+        {n:'旁白', t:'水汽把他的镜片蒙成一片白。他没有抬头，只是笑。'},
+        {n:'孙笑川', t:'「那就好。」'},
+        {n:'旁白', t:'他用手掌包住你的脚踝，像是要把这句话按住。'},
+        {n:'孙笑川', t:'「以后，只准往我这边走。」'}
+      ], next:'n5'},
+    {t:'「别碰我的脚。」把脚收回来。', tag:'hate', tagName:'冷落',
+      add:{affA:-13,yanA:19,fear:1}, to:'孙笑川的黑化加深了。',
+      reply:[
+        {n:'旁白', t:'他的手停在半空，水珠从指尖滴回去。'},
+        {n:'孙笑川', t:'「……好。」'},
+        {n:'旁白', t:'他慢慢直起身，把那块最好的寿司，倒进了垃圾桶。'},
+        {n:'孙笑川', t:'「不吃，就都别吃了。」', fx:'sting'}
+      ], next:'n5'}
+  ]
+};
+
+/* ---------- 夜 1..5 ---------- */
+SC.n1 = { build:()=> nightNode() };
+SC.n2 = { build:()=> nightNode() };
+SC.n3 = { build:()=> nightNode() };
+SC.n4 = { build:()=> nightNode() };
+SC.n5 = { build:()=> nightNode() };
+
+/* ---------- 终章 ---------- */
+SC.finale = {
+  day:'终章', phase:'祭 典 · 停 电',
+  lines:[
+    {n:'旁白', t:'祭典的夜里，整条街忽然停了电。灯笼一盏盏灭下去，人群散了。'},
+    {n:'旁白', t:'你站在公寓楼下。台阶上，两个人一左一右，都在等你。'},
+    {n:'旁白', t:'孙笑川穿着和服，郭德肛穿着米色立领。他们隔着几步远，对彼此微笑。', img:'a_kimono', pos:'center 26%'},
+    {n:'孙笑川', t:'「今天，你选谁？」'},
+    {n:'旁白', t:'黑暗里，传出很轻的一声笑。你分不清是谁的。', fx:'sting'},
+    {n:'郭德肛', t:'「别急着回答。我们有的是时间。」', img:'b_normal', pos:'center 30%'}
+  ],
+  choices:[
+    {t:'「我选孙笑川。」', tag:'love', tagName:'选 择', next:'endA'},
+    {t:'「我选郭德肛。」', tag:'love', tagName:'选 择', next:'endB'},
+    {t:'「我都要。」', tag:'hate', tagName:'贪 心', next:'endBoth'},
+    {t:'转身，跑。', tag:'hate', tagName:'逃 跑', next:'endRun'}
+  ]
+};
+
+/* ══════════════════ 结局 ══════════════════ */
+function big(v){ return v>=58; }
+
+function endNode(id){
+  const A = state.yanA, B = state.yanB;
+  switch(id){
+    case 'endA': return big(A) ? END.A_DARK : END.A_LIGHT;
+    case 'endB': return big(B) ? END.B_DARK : END.B_LIGHT;
+    case 'endBoth': return (A>=58||B>=58) ? END.NIGHTMARE : END.BOTH_WARM;
+    case 'endRun': return state.fear>=6 ? END.CAUGHT : END.ESCAPE;
+  }
+}
+['endA','endB','endBoth','endRun'].forEach(id=>{
+  SC[id] = { build:()=> endNode(id) };
+});
+
+const END = {
+  A_LIGHT:{ id:'a_light', title:'樱 落', no:'2 / 7',
+    bg:'a_kimono',
+    text:'你选了孙笑川。\n他终于不再穿那件和服，也不再数你和别人说了几句话。\n\n第二年春天，樱花落在你们一起租的小公寓窗台上。\n只是你偶尔会发现，他的袖子里还藏着那把刀。\n他从不用它。\n他只是需要知道，它在。' },
+  A_DARK:{ id:'a_dark', title:'白 樱', no:'1 / 7',
+    bg:'a_knife', horror:true,
+    text:'你选了孙笑川。\n他把门从外面锁上，说这样樱花就不会谢。\n\n房间里永远点着灯，永远飘着花瓣。\n你数不清过了几天。\n他每天替你梳头，替你系好腰带，然后说：\n\n「你看，现在你只有我了。」' },
+  B_LIGHT:{ id:'b_light', title:'永 不 打 烊', no:'3 / 7',
+    bg:'b_cook',
+    text:'你选了郭德肛。\n小饭馆的灯从此没有熄过。\n\n他站在灶台后，看见你就笑。\n你不知道那杯牛奶里到底加过什么。\n你也不再问。\n\n因为不问，日子就能一直这样热腾腾地过下去。' },
+  B_DARK:{ id:'b_dark', title:'加 点 好 东 西', no:'4 / 7',
+    bg:'b_milk', horror:true,
+    text:'你选了郭德肛。\n牛奶是温的，甜得发腻。\n\n你醒来时，窗帘拉着，床边坐着那张白脸。\n他说：「别怕，我把你留下来了。」\n\n你想起身，却发现自己连抬手的力气都没有。\n他笑着替你盖好被子：\n「乖，再睡一会儿。」' },
+  BOTH_WARM:{ id:'both_warm', title:'双 生', no:'5 / 7',
+    bg:'b_hug',
+    text:'你谁也没选。\n或者说，你都选了。\n\n一个做饭，一个梳头；\n一个在左，一个在右。\n他们彼此微笑，像早就商量好。\n\n你被爱包围着。\n你分不清，这是幸福，还是被分掉了。' },
+  NIGHTMARE:{ id:'nightmare', title:'噩 梦 和 春 梦\n都 是 我 的 脸 吧', no:'6 / 7',
+    bg:'a_walk', horror:true, montage:true,
+    text:'你说了「我都要」。\n\n灯灭了。\n再亮起来时，你在一张很大的床上。\n左边是黑西装的笑，右边是白脸红唇的笑。\n\n他们轮流吻你，轮流说爱你。\n你想跑，床却没有边。\n\n你闭上眼。\n梦里还是那两张脸。\n\n春梦是，噩梦也是。' },
+  ESCAPE:{ id:'escape', title:'4 0 4', no:'7 / 7',
+    bg:'a_bedhead', horror:true,
+    text:'你从消防通道跑了。\n楼道里的灯，一盏接一盏地灭。\n\n你跑到一楼，推开单元门——\n门外还是 404。\n\n门牌上贴着一张照片。\n照片里是你，背对着镜头，正在跑。' },
+  CAUGHT:{ id:'caught', title:'谁 在 门 外', no:'7 / 7 · 另一个',
+    bg:'b_door', horror:true,
+    text:'你跑了三步。\n第四步，有人从背后轻轻按住了你的肩。\n\n「外面冷。」\n\n你回头。两张脸贴得很近，都在笑。\n他们异口同声：\n「回家吧。」\n\n你忽然想不起来，自己是从哪一层跑下来的。' }
+};
+
+/* ══════════════════ 结局展示 ══════════════════ */
+let montageTimer=null;
+function showEnding(end){
+  // 记录
+  if(!unlocked.includes(end.id)){ unlocked.push(end.id); localStorage.setItem('y404_end', JSON.stringify(unlocked)); }
+  el.dialog.classList.remove('on');
+  el.choices.classList.remove('on');
+  el.hud.classList.remove('on');
+  el.ending.classList.add('on');
+  el.ending.querySelector('.et').innerHTML = end.title.replace(/\n/g,'<br>');
+  el.ending.querySelector('.eb').textContent = end.text;
+  el.ending.querySelector('.no').textContent = 'E N D I N G   ' + end.no;
+  const bg = el.ending.querySelector('.ebg');
+  bg.style.backgroundImage = `url('${IMG[end.bg]}')`;
+  document.body.classList.toggle('horror', !!end.horror);
+  AX.drone(.03); AX.heartbeat(!!end.horror);
+  if(end.horror) fxBlood(true); else fxBlood(false);
+  fxScan(false);
+
+  if(montageTimer){clearInterval(montageTimer);montageTimer=null;}
+  if(end.montage){
+    const keys = Object.keys(IMG);
+    let i=0;
+    montageTimer = setInterval(()=>{
+      bg.style.backgroundImage = `url('${IMG[keys[i%keys.length]]}')`;
+      bg.style.opacity = '.28';
+      i++;
+    }, 1400);
+  }
+}
+
+/* ══════════════════ 图鉴 ══════════════════ */
+function buildGallery(){
+  el.gal.innerHTML='';
+  Object.keys(IMG).forEach(k=>{
+    const d=document.createElement('div');
+    d.className='galItem';
+    d.innerHTML = `<img src="${IMG[k]}" alt=""><span>${CAP[k]||k}</span>`;
+    d.onclick=()=>{
+      el.lightbox.querySelector('img').src = IMG[k];
+      el.lightbox.querySelector('p').textContent = CAP[k]||k;
+      el.lightbox.classList.add('on');
+    };
+    el.gal.appendChild(d);
+  });
+}
+function openGallery(){
+  buildGallery();
+  el.modal.classList.add('on');
+}
+function closeGallery(){ el.modal.classList.remove('on'); el.lightbox.classList.remove('on'); }
+
+/* ══════════════════ 流程控制 ══════════════════ */
+function resetState(){
+  state.affA=12; state.affB=12; state.yanA=6; state.yanB=6; state.fear=0;
+  state.night=0; state.tie=0; state.day=0; state.seen.clear(); state.busy=false;
+  sev.a=0; sev.b=0;
+  document.body.classList.remove('horror');
+  fxBlood(false); fxScan(false);
+}
+async function startGame(){
+  AX.init(); AX.drone(.04);
+  el.title.classList.add('out');
+  await wait(900);
+  el.title.style.display='none';
+  resetState();
+  buildStats();
+  updateStats();
+  el.hud.classList.add('on');
+  await showDayCard('序 章', '樱 坂 公 寓 · 4 0 4');
+  goto('prologue');
+}
+
+function restart(){
+  el.ending.classList.remove('on');
+  document.body.classList.remove('horror');
+  fxBlood(false);
+  if(montageTimer){clearInterval(montageTimer);montageTimer=null;}
+  el.ending.querySelector('.ebg').style.opacity='';
+  startGame();
+}
+
+/* ══════════════════ 事件 ══════════════════ */
+document.addEventListener('click', e=>{
+  if(el.modal.classList.contains('on')) return;
+  if(el.lightbox.classList.contains('on')) return;
+  if(el.ending.classList.contains('on')) return;
+  if(el.title.classList.contains('out')) return;
+  if(e.target.closest('button')) return;
+  if(!el.dialog.classList.contains('on')) return;
+  if(awaitingChoice) return;
+  AX.click();
+  advance();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key===' '||e.key==='Enter'){
+    e.preventDefault();
+    if(awaitingChoice) return;
+    if(el.ending.classList.contains('on')||el.modal.classList.contains('on')) return;
+    advance();
+  }
+});
+
+$('#startBtn').onclick = ()=>{ AX.init(); startGame(); };
+$('#galBtn').onclick = ()=>{ AX.init(); openGallery(); };
+$('#galClose').onclick = closeGallery;
+$('#againBtn').onclick = ()=>{ AX.init(); restart(); };
+$('#endGalBtn').onclick = ()=>{ openGallery(); };
+el.lightbox.onclick = ()=> el.lightbox.classList.remove('on');
+
+/* 点击标题任意处 */
+el.title.addEventListener('click', e=>{
+  if(e.target.closest('button')) return;
+  AX.init(); startGame();
+});
+
+/* 预留：结局跳转 */
+const _goto = goto;
+goto = function(id){
+  if(typeof id==='string' && id.startsWith('end')){
+    const node = endNode(id);
+    showEnding(node);
+    return;
+  }
+  _goto(id);
+};
+
+/* 启动 */
+buildStats();
+updateStats();
+
+})();
+</script>
+</body>
+</html>
