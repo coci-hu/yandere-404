@@ -249,7 +249,7 @@ body.horror{--rose:#c2455e}
   <div id="modal">
     <button class="close" id="galClose">×</button>
     <h2>C G 图 鉴</h2>
-    <div class="sub">4 6 张 · 已收录全部影像</div>
+    <div class="sub">5 6 张 · 已收录全部影像</div>
     <div id="galGrid"></div>
   </div>
 
@@ -327,7 +327,17 @@ const IMG = {
   sc_shiba:'assets/sc_shiba.jpg',
   sc_sushi:'assets/sc_sushi.jpg',
   sc_onsen:'assets/sc_onsen.jpg',
-  sc_festival:'assets/sc_festival.jpg'
+  sc_festival:'assets/sc_festival.jpg',
+  a_toilet:'assets/a_toilet.jpg',
+  b_fridge:'assets/b_fridge.jpg',
+  duo_movie:'assets/duo_movie.jpg',
+  duo_brush:'assets/duo_brush.jpg',
+  duo_underbed:'assets/duo_underbed.jpg',
+  duo_face:'assets/duo_face.jpg',
+  duo_kneel:'assets/duo_kneel.jpg',
+  duo_balcony:'assets/duo_balcony.jpg',
+  duo_sock:'assets/duo_sock.jpg',
+  duo_late:'assets/duo_late.jpg'
 };
 const BG = {
   bg_corridor:'assets/bg_corridor.jpg',
@@ -362,7 +372,12 @@ const CAP = {
   sc_genkan:'玄关 · 坏掉的灯', sc_tower:'东京塔下 · 夜',
   sc_hide:'小巷 · 门后', sc_plush:'樱花玩偶 · 榻榻米',
   sc_shiba:'纸门外的柴犬', sc_sushi:'寿司 · 祭典前夜',
-  sc_onsen:'足汤 · 水汽', sc_festival:'祭典 · 停电'
+  sc_onsen:'足汤 · 水汽', sc_festival:'祭典 · 停电',
+  a_toilet:'孙笑川 · 卫生间的注视', b_fridge:'郭德肛 · 冰箱里',
+  duo_movie:'双人 · 恐怖片', duo_brush:'双人 · 挤牙膏',
+  duo_underbed:'双人 · 床底手电筒', duo_face:'双人 · 脸贴脸',
+  duo_kneel:'双人 · 跪在脚边', duo_balcony:'双人 · 阳台晾衣',
+  duo_sock:'双人 · 偷走袜子', duo_late:'双人 · 深夜接你'
 };
 
 /* ══════════════════ 音频 ══════════════════ */
@@ -877,7 +892,7 @@ function nightNode(){
     day: `第${['零','一','二','三','四','五','六'][t]||t}夜`, phase: both ? '双 重 报 复' : '深 夜',
     bg:'bg_room', horror:true,
     lines: lines,
-    next: t<5 ? ('d'+(t+1)+'b') : 'finale'
+    next: t<5 ? (t===3 ? 'interlude' : 'd'+(t+1)+'b') : 'finale'
   };
 }
 
@@ -1231,6 +1246,38 @@ SC.n3 = { build:()=> nightNode() };
 SC.n4 = { build:()=> nightNode() };
 SC.n5 = { build:()=> nightNode() };
 
+/* ---------- 幕间 · 双人的梦 ---------- */
+SC.interlude = {
+  day:'幕间', phase:'双 人 的 梦', bg:'bg_room',
+  lines:[
+    {n:'旁白', t:'第三夜的后半段，你睡得很沉。沉到连走廊的脚步声都没听见。然后你梦见，404 里住进了两个人。'},
+    {n:'旁白', t:'你加班到深夜，走出公司。路灯下停着一辆黑色的车，他们两个都在。', img:'duo_late', pos:'center 42%'},
+    {n:'孙笑川', t:'「我们来接你回家。」'},
+    {n:'郭德肛', t:'「饭在锅里温着。」'},
+    {n:'旁白', t:'回到家，阳台的晾衣杆上已经挂满了衣服。他们一人递衣架，一人抻衣角。', img:'duo_balcony', pos:'center 46%'},
+    {n:'孙笑川', t:'「你的衣服，我们都洗过了。」'},
+    {n:'旁白', t:'洗衣房的灯很亮。郭德肛把洗衣机里的衬衫掏出来，孙笑川从口袋里捏出一只白袜子。', img:'duo_sock', pos:'center 42%'},
+    {n:'孙笑川', t:'「这只，我留着。」'},
+    {n:'旁白', t:'客厅的电视放着恐怖片。他们一左一右，把爆米花放在你腿上。', img:'duo_movie', pos:'center 46%'},
+    {n:'郭德肛', t:'「别怕。害怕就抓我们。」'},
+    {n:'旁白', t:'浴室里，两把牙刷并排摆着，牙膏已经替你挤好。他们一左一右让开，等你先刷。', img:'duo_brush', pos:'center 44%'},
+    {n:'旁白', t:'你去浴室洗漱。门没有关。孙笑川坐在马桶盖上，黑框眼镜后的眼睛一眨不眨。', img:'a_toilet', pos:'center 30%'},
+    {n:'孙笑川', t:'「你刷牙的样子，也很好看。」'},
+    {n:'旁白', t:'你想喝口水，打开冰箱。冷光里，郭德肛蹲在生菜和牛奶之间，白脸黑唇，冲你笑。', img:'b_fridge', pos:'center 44%', fx:'sting'},
+    {n:'郭德肛', t:'「找到我了。」'},
+    {n:'旁白', t:'你退回卧室，蹲下往床底看。他们两个都在下面，手电筒的光从下巴往上照。', img:'duo_underbed', pos:'center 44%', fx:'sting'},
+    {n:'孙笑川', t:'「床底凉。下来一起。」'},
+    {n:'旁白', t:'你站起来。他们不知何时已经贴到你面前，手贴着手，脸对着脸。', img:'duo_face', pos:'center 40%'},
+    {n:'郭德肛', t:'「别躲。我们只是想看清楚你。」'},
+    {n:'旁白', t:'然后他们同时跪下，跪在你的光脚边，一人捧起一只脚。', img:'duo_kneel', pos:'center 44%'},
+    {n:'孙笑川', t:'「今天走了这么多路。」'},
+    {n:'郭德肛', t:'「都是为我们走的。」'},
+    {n:'旁白', t:'你想抽回脚，却动不了。梦里的地板像水一样，把你往下拉。', fx:'sting'},
+    {n:'旁白', t:'你猛地醒来。天还没亮。门口放着两只碗、一双筷子，和一只叠得整整齐齐的白袜子。', hide:true}
+  ],
+  next:'d4b'
+};
+
 /* ---------- 终章 ---------- */
 SC.finale = {
   day:'终章', phase:'祭 典 · 停 电', bg:'bg_corridor',
@@ -1270,28 +1317,28 @@ function endNode(id){
 
 const END = {
   A_LIGHT:{ id:'a_light', title:'樱 落', no:'2 / 7',
-    bg:'a_kimono',
+    bg:'a_kimono', montage:['a_sakura','a_stroll','a_kimono','a_dress','sc_shiba','a_song'],
     text:'你选了孙笑川。\n他终于不再穿那件和服，也不再数你和别人说了几句话。\n\n第二年春天，樱花落在你们一起租的小公寓窗台上。\n只是你偶尔会发现，他的袖子里还藏着那把刀。\n他从不用它。\n他只是需要知道，它在。' },
   A_DARK:{ id:'a_dark', title:'白 樱', no:'1 / 7',
-    bg:'a_knife', horror:true,
+    bg:'a_knife', horror:true, montage:['a_toilet','a_normal','a_knife','a_bedhead','a_curtain','a_walk'],
     text:'你选了孙笑川。\n他把门从外面锁上，说这样樱花就不会谢。\n\n房间里永远点着灯，永远飘着花瓣。\n你数不清过了几天。\n他每天替你梳头，替你系好腰带，然后说：\n\n「你看，现在你只有我了。」' },
   B_LIGHT:{ id:'b_light', title:'永 不 打 烊', no:'3 / 7',
-    bg:'b_cook',
+    bg:'b_cook', montage:['b_cook','b_mic','b_hug','b_normal','b_blanket','sc_dinner'],
     text:'你选了郭德肛。\n小饭馆的灯从此没有熄过。\n\n他站在灶台后，看见你就笑。\n你不知道那杯牛奶里到底加过什么。\n你也不再问。\n\n因为不问，日子就能一直这样热腾腾地过下去。' },
   B_DARK:{ id:'b_dark', title:'加 点 好 东 西', no:'4 / 7',
-    bg:'b_milk', horror:true,
+    bg:'b_milk', horror:true, montage:['b_fridge','b_milk','b_smile','b_door','b_sausage','b_under'],
     text:'你选了郭德肛。\n牛奶是温的，甜得发腻。\n\n你醒来时，窗帘拉着，床边坐着那张白脸。\n他说：「别怕，我把你留下来了。」\n\n你想起身，却发现自己连抬手的力气都没有。\n他笑着替你盖好被子：\n「乖，再睡一会儿。」' },
   BOTH_WARM:{ id:'both_warm', title:'双 生', no:'5 / 7',
-    bg:'b_hug',
+    bg:'b_hug', montage:['duo_movie','duo_balcony','duo_brush','duo_kneel','b_hug','a_dress'],
     text:'你谁也没选。\n或者说，你都选了。\n\n一个做饭，一个梳头；\n一个在左，一个在右。\n他们彼此微笑，像早就商量好。\n\n你被爱包围着。\n你分不清，这是幸福，还是被分掉了。' },
   NIGHTMARE:{ id:'nightmare', title:'噩 梦 和 春 梦\n都 是 我 的 脸 吧', no:'6 / 7',
-    bg:'a_walk', horror:true, montage:true,
+    bg:'a_walk', horror:true, montage:['duo_face','duo_underbed','a_walk','b_smile','a_normal','b_milk'],
     text:'你说了「我都要」。\n\n灯灭了。\n再亮起来时，你在一张很大的床上。\n左边是黑西装的笑，右边是白脸红唇的笑。\n\n他们轮流吻你，轮流说爱你。\n你想跑，床却没有边。\n\n你闭上眼。\n梦里还是那两张脸。\n\n春梦是，噩梦也是。' },
   ESCAPE:{ id:'escape', title:'4 0 4', no:'7 / 7',
-    bg:'a_bedhead', horror:true,
+    bg:'a_bedhead', horror:true, montage:['sc_404','a_bedhead','sc_hide','sc_festival','sc_tower','a_walk'],
     text:'你从消防通道跑了。\n楼道里的灯，一盏接一盏地灭。\n\n你跑到一楼，推开单元门——\n门外还是 404。\n\n门牌上贴着一张照片。\n照片里是你，背对着镜头，正在跑。' },
   CAUGHT:{ id:'caught', title:'谁 在 门 外', no:'7 / 7 · 另一个',
-    bg:'b_door', horror:true,
+    bg:'b_door', horror:true, montage:['b_door','duo_late','duo_sock','b_under','a_hide','sc_festival'],
     text:'你跑了三步。\n第四步，有人从背后轻轻按住了你的肩。\n\n「外面冷。」\n\n你回头。两张脸贴得很近，都在笑。\n他们异口同声：\n「回家吧。」\n\n你忽然想不起来，自己是从哪一层跑下来的。' }
 };
 
@@ -1316,13 +1363,13 @@ function showEnding(end){
 
   if(montageTimer){clearInterval(montageTimer);montageTimer=null;}
   if(end.montage){
-    const keys = Object.keys(IMG);
+    const keys = Array.isArray(end.montage) ? end.montage : Object.keys(IMG);
     let i=0;
     montageTimer = setInterval(()=>{
       bg.style.backgroundImage = `url('${IMG[keys[i%keys.length]]}')`;
       bg.style.opacity = '.28';
       i++;
-    }, 1400);
+    }, 1800);
   }
 }
 
