@@ -249,7 +249,7 @@ body.horror{--rose:#c2455e}
   <div id="modal">
     <button class="close" id="galClose">×</button>
     <h2>C G 图 鉴</h2>
-    <div class="sub">5 6 张 · 已收录全部影像</div>
+    <div class="sub">5 7 张 · 已收录全部影像</div>
     <div id="galGrid"></div>
   </div>
 
@@ -329,6 +329,7 @@ const IMG = {
   sc_onsen:'assets/sc_onsen.jpg',
   sc_festival:'assets/sc_festival.jpg',
   a_toilet:'assets/a_toilet.jpg',
+  a_photos:'assets/a_photos.jpg',
   b_fridge:'assets/b_fridge.jpg',
   duo_movie:'assets/duo_movie.jpg',
   duo_brush:'assets/duo_brush.jpg',
@@ -373,7 +374,7 @@ const CAP = {
   sc_hide:'小巷 · 门后', sc_plush:'樱花玩偶 · 榻榻米',
   sc_shiba:'纸门外的柴犬', sc_sushi:'寿司 · 祭典前夜',
   sc_onsen:'足汤 · 水汽', sc_festival:'祭典 · 停电',
-  a_toilet:'孙笑川 · 卫生间的注视', b_fridge:'郭德肛 · 冰箱里',
+  a_toilet:'孙笑川 · 卫生间的注视', a_photos:'孙笑川 · 红丝带里的照片', b_fridge:'郭德肛 · 冰箱里',
   duo_movie:'双人 · 恐怖片', duo_brush:'双人 · 挤牙膏',
   duo_underbed:'双人 · 床底手电筒', duo_face:'双人 · 脸贴脸',
   duo_kneel:'双人 · 跪在脚边', duo_balcony:'双人 · 阳台晾衣',
@@ -725,9 +726,9 @@ const TIER = {
     ],
     ()=>[
       {n:'旁白', t:'门口放着一个礼物盒，红丝带系得一丝不苟。', img:'a_gift', pos:'center 30%'},
-      {n:'旁白', t:'你拆开。里面是照片——你睡着的样子，角度来自床尾。'},
+      {n:'旁白', t:'你拆开。里面是照片——你睡着的样子，角度来自床尾。', img:'a_photos', pos:'center 50%'},
       {n:'旁白', t:'照片背面写着：「你看，我一直在。」'},
-      {n:'旁白', t:'身后传来呼吸声。孙笑川不知何时站在了那里，西装上还带着夜里的凉气。'},
+      {n:'旁白', t:'身后传来呼吸声。孙笑川不知何时站在了那里，西装上还带着夜里的凉气。', img:'a_normal', pos:'center 30%'},
       {n:'孙笑川', t:'「下一个盒子会更大。」'},
       {n:'孙笑川', t:'「你猜，里面会是什么？」', fx:'sting'}
     ],
@@ -830,7 +831,7 @@ const DOUBLE = [null,
   ],
   ()=>[
     {n:'旁白', t:'门口摆着两个盒子。一个系着红丝带，一个用胶带缠得严严实实。', bg:'bg_corridor'},
-    {n:'旁白', t:'红丝带里是照片——你睡着的样子，角度来自床尾；胶带里是一张纸条：「床底凉，记得垫毯子。」'},
+    {n:'旁白', t:'红丝带里是照片——你睡着的样子，角度来自床尾；胶带里是一张纸条：「床底凉，记得垫毯子。」', img:'a_photos', pos:'center 46%'},
     {n:'孙笑川', t:'「你看，我一直在。」', img:'a_gift', pos:'center 30%'},
     {n:'郭德肛', t:'「我也在。只是我在下面。」', img:'b_under', pos:'center 40%'},
     {n:'旁白', t:'你回头。孙笑川站在门口，郭德肛从床底慢慢坐起来。'},
