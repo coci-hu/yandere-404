@@ -249,7 +249,7 @@ body.horror{--rose:#c2455e}
   <div id="modal">
     <button class="close" id="galClose">×</button>
     <h2>C G 图 鉴</h2>
-    <div class="sub">3 3 张 · 已收录全部影像</div>
+    <div class="sub">3 4 张 · 已收录全部影像</div>
     <div id="galGrid"></div>
   </div>
 
@@ -314,7 +314,8 @@ const IMG = {
   b_cat:'assets/b_cat.png',
   b_blanket:'assets/b_blanket.png',
   b_crouch:'assets/b_crouch.png',
-  b_tongue:'assets/b_tongue.webp'
+  b_tongue:'assets/b_tongue.webp',
+  p_bento:'assets/p_bento.jpg'
 };
 const BG = {
   bg_corridor:'assets/bg_corridor.jpg',
@@ -342,7 +343,8 @@ const CAP = {
   b_mic:'郭德肛 · 话筒', b_hug:'郭德肛 · 拥抱', b_smile:'郭德肛 · 变身后 · 微笑',
   b_door:'郭德肛 · 门缝', b_under:'郭德肛 · 床底', b_milk:'郭德肛 · 牛奶',
   b_sausage:'郭德肛 · 烤肠', b_cat:'郭德肛 · 猫咪', b_blanket:'郭德肛 · 盖被子',
-  b_crouch:'郭德肛 · 蹲下抬头', b_tongue:'郭德肛 · 伸手'
+  b_crouch:'郭德肛 · 蹲下抬头', b_tongue:'郭德肛 · 伸手',
+  p_bento:'门缝下的饭盒与樱花'
 };
 
 /* ══════════════════ 音频 ══════════════════ */
@@ -771,7 +773,7 @@ SC.prologue = {
   day:'序章', phase:'樱坂公寓 · 404', bg:'bg_corridor',
   lines:[
     {n:'旁白', t:'樱坂公寓，404。租金便宜得不像话。中介只提醒了一句：晚上十点以后，不管谁敲门，都别说「进来」。'},
-    {n:'旁白', t:'搬进来的第一夜，门缝下塞进来两样东西。一份还烫手的饭盒，和一支沾着露水的樱花。'},
+    {n:'旁白', t:'搬进来的第一夜，门缝下塞进来两样东西。一份还烫手的饭盒，和一支沾着露水的樱花。', img:'p_bento', pos:'center 50%'},
     {n:'手机', t:'「新邻居？我住你对门。饭要趁热吃。——郭」'},
     {n:'手机', t:'「樱花开得正好。改天带你去看看。——孙」'},
     {n:'旁白', t:'你没有回。可门外的脚步声，一直没有走。'}
